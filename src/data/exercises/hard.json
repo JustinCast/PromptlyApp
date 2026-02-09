@@ -1,0 +1,116 @@
+[
+  {
+    "id": "hard-01",
+    "difficulty": "hard",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You're the lead architect on a greenfield project to build a real-time collaborative document editor (like Google Docs). The tech stack is React + TypeScript frontend, Node.js backend with WebSockets, and CRDTs for conflict resolution. You need to prompt an AI coding agent to implement the CRDT-based document sync layer, including operational transforms, cursor presence, and offline support with automatic reconciliation. Write a comprehensive prompt that an agentic coding assistant could execute autonomously.",
+    "rubricWeights": { "context": 1.5, "intent": 1.2, "clarity": 1.2, "specificity": 1.5 },
+    "tags": ["architecture", "real-time", "crdt", "agentic"]
+  },
+  {
+    "id": "hard-02",
+    "difficulty": "hard",
+    "category": "enterprise",
+    "type": "scenario",
+    "scenario": "You're a senior consultant brought in to help a Fortune 500 financial services company migrate their legacy COBOL mainframe system (processing 50M transactions/day) to a cloud-native architecture. The migration must maintain zero downtime, comply with SOX and PCI-DSS regulations, and complete within 18 months. Write a prompt to get an AI to produce a detailed migration strategy document.",
+    "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.2, "specificity": 1.5 },
+    "tags": ["enterprise", "migration", "compliance", "architecture"]
+  },
+  {
+    "id": "hard-03",
+    "difficulty": "hard",
+    "category": "code-generation",
+    "type": "debug",
+    "scenario": "This prompt was written to get an AI agent to implement a complex feature. It suffers from compliance bias triggers, lacks checkpoint patterns, and doesn't establish pushback permissions. Rewrite it to follow agentic coding best practices.",
+    "flawedPrompt": "Build me a complete authentication system with OAuth2, MFA, session management, password reset, account lockout, audit logging, and role-based access control. Use best practices and make sure it's production-ready and secure. Also add rate limiting and brute force protection. Use whatever libraries you think are best. Make it work with our existing Express app.",
+    "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.3, "specificity": 1.5 },
+    "tags": ["agentic", "authentication", "debugging", "best-practices"]
+  },
+  {
+    "id": "hard-04",
+    "difficulty": "hard",
+    "category": "data-analysis",
+    "type": "scenario",
+    "scenario": "You're a data scientist at a healthcare company. You need to build a machine learning pipeline that predicts patient readmission risk within 30 days of discharge. The dataset has 200+ features, significant class imbalance (8% readmission rate), missing values in 30% of records, and must comply with HIPAA. The model needs to be explainable for clinical staff. Write a prompt for an AI to help you design and implement this pipeline end-to-end.",
+    "rubricWeights": { "context": 1.5, "intent": 1.2, "clarity": 1.2, "specificity": 1.5 },
+    "tags": ["ml", "healthcare", "data-science", "compliance"]
+  },
+  {
+    "id": "hard-05",
+    "difficulty": "hard",
+    "category": "code-generation",
+    "type": "framework",
+    "scenario": "You need to prompt an AI coding agent to implement a distributed task queue system using Redis Streams, with exactly-once processing guarantees, dead letter queues, priority scheduling, and automatic scaling. The system must handle 100K+ messages/second with sub-100ms latency. Fill in each CICS dimension to construct the optimal prompt.",
+    "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.3, "specificity": 1.5 },
+    "tags": ["distributed-systems", "redis", "architecture", "framework"]
+  },
+  {
+    "id": "hard-06",
+    "difficulty": "hard",
+    "category": "enterprise",
+    "type": "scenario",
+    "scenario": "You're writing a prompt for an AI to generate a comprehensive security audit report for a SaaS platform. The platform processes payment data, stores PII for 2M users, has a microservices architecture (47 services), and recently failed a penetration test with 3 critical and 12 high-severity findings. The report needs to be suitable for both the CISO and the engineering teams, with prioritized remediation roadmap. Write this prompt.",
+    "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.2, "specificity": 1.5 },
+    "tags": ["security", "audit", "enterprise", "compliance"]
+  },
+  {
+    "id": "hard-07",
+    "difficulty": "hard",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You need to prompt an AI agent to refactor a legacy Django monolith into an event-driven microservices architecture. The monolith has 150K lines of code, serves 2M daily active users, and the team can't afford more than 5 minutes of downtime during the migration. The refactoring should use the strangler fig pattern with a plan-then-implement approach. Write a prompt that includes checkpoint patterns and pushback permissions for the AI agent.",
+    "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.3, "specificity": 1.5 },
+    "tags": ["agentic", "refactoring", "microservices", "architecture"]
+  },
+  {
+    "id": "hard-08",
+    "difficulty": "hard",
+    "category": "debugging",
+    "type": "scenario",
+    "scenario": "Your production Kubernetes cluster is experiencing cascading failures: one service's memory leak is triggering OOM kills, which causes dependent services to timeout, triggering circuit breakers, which floods the message queue, causing consumer lag to spike across all services. You need to prompt an AI to help you both resolve the immediate crisis and design a resilience strategy to prevent cascading failures. Write a prompt that handles both the incident response and the architectural improvements.",
+    "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.2, "specificity": 1.5 },
+    "tags": ["kubernetes", "debugging", "resilience", "architecture"]
+  },
+  {
+    "id": "hard-09",
+    "difficulty": "hard",
+    "category": "creative",
+    "type": "constraint",
+    "scenario": "Write a prompt for an AI to create a comprehensive developer experience (DX) strategy document for a platform team supporting 200+ developers across 40 microservices. Your prompt must be under 100 words but must cover: current pain points analysis framework, tooling recommendations, metrics for measuring DX improvement, and a 6-month rollout plan.",
+    "constraint": "Your prompt must be under 100 words",
+    "wordLimit": 100,
+    "rubricWeights": { "context": 1.2, "intent": 1.3, "clarity": 1.5, "specificity": 1.5 },
+    "tags": ["constraint", "developer-experience", "strategy", "platform"]
+  },
+  {
+    "id": "hard-10",
+    "difficulty": "hard",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You're building an AI-powered code review system that integrates with GitHub. It should analyze PRs for security vulnerabilities (OWASP Top 10), performance anti-patterns, architectural consistency with team standards (documented in ADRs), and suggest improvements with confidence scores. The system needs to handle 500+ PRs/day across 30 repositories with different languages (TypeScript, Python, Go). Write a prompt for an AI to help you architect and implement the core analysis engine.",
+    "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.2, "specificity": 1.5 },
+    "tags": ["code-review", "security", "ai", "architecture"]
+  },
+  {
+    "id": "hard-11",
+    "difficulty": "hard",
+    "category": "data-analysis",
+    "type": "comparison",
+    "scenario": "You need an AI to help you build a real-time fraud detection system for a payment processor handling $500M/day. Which prompt approach is better?",
+    "optionA": "Build a fraud detection system for our payment platform. We process $500M/day across 10M transactions. Use ML to detect fraud in real-time. Must have low false positives. Stack: Python, Kafka, PostgreSQL. Return a plan with architecture, model selection, feature engineering, deployment strategy, and monitoring.",
+    "optionB": "I need help designing a real-time fraud detection system. Before implementing, please: 1) Ask me clarifying questions about our current fraud patterns and false positive tolerance, 2) Challenge any assumptions I'm making, 3) Present 2-3 architectural approaches with tradeoffs before we commit to one.\n\nContext: Payment processor, $500M/day, 10M transactions, current fraud rate 0.3%, false positive rate 2.1% (too high — target <0.5%). Stack: Python, Kafka, PostgreSQL, existing feature store in Redis.\n\nConstraints: Must score transactions in <200ms, model must be explainable for compliance (can't use black-box), must handle 3x traffic spikes during holidays.\n\nPlease start with the clarifying questions, then provide a phased implementation plan with checkpoints where we review before proceeding.",
+    "correctOption": "B",
+    "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.3, "specificity": 1.5 },
+    "tags": ["ml", "fraud-detection", "comparison", "agentic"]
+  },
+  {
+    "id": "hard-12",
+    "difficulty": "hard",
+    "category": "enterprise",
+    "type": "scenario",
+    "scenario": "You're the VP of Engineering at a Series C startup (200 engineers). Your CEO wants you to use AI to reduce development cycle time by 40% within 6 months. You need to write a prompt for an AI to help you create a realistic implementation plan that accounts for developer adoption resistance, measurement challenges, security/IP concerns, and integration with existing toolchain (GitHub, Jira, Slack, Datadog). The plan needs to convince both the CEO and skeptical senior engineers.",
+    "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.3, "specificity": 1.5 },
+    "tags": ["enterprise", "strategy", "ai-adoption", "leadership"]
+  }
+]

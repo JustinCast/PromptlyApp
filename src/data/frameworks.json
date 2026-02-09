@@ -1,0 +1,41 @@
+[
+  {
+    "id": "cics",
+    "name": "CICS Framework",
+    "acronym": "CICS",
+    "description": "Context, Intent, Clarity, Specificity — a structured approach to writing effective prompts by ensuring each dimension is addressed.",
+    "dimensions": [
+      {
+        "key": "context",
+        "label": "Context",
+        "description": "Background information, relevant details, and the situation the AI needs to understand.",
+        "tip": "Who are you? What's the situation? What has happened so far?"
+      },
+      {
+        "key": "intent",
+        "label": "Intent",
+        "description": "The clear goal or desired outcome of the prompt.",
+        "tip": "What exactly do you want the AI to do? What's the end goal?"
+      },
+      {
+        "key": "clarity",
+        "label": "Clarity",
+        "description": "How well-structured and unambiguous the prompt is.",
+        "tip": "Is your prompt free of jargon? Could it be misinterpreted?"
+      },
+      {
+        "key": "specificity",
+        "label": "Specificity",
+        "description": "Concrete details like format, length, constraints, and examples.",
+        "tip": "What format? How long? Any constraints? Can you give an example?"
+      }
+    ]
+  },
+  {
+    "id": "none",
+    "name": "No Framework",
+    "acronym": "Free",
+    "description": "Write prompts freeform without a specific framework. Your prompts will still be scored on the CICS dimensions.",
+    "dimensions": []
+  }
+]

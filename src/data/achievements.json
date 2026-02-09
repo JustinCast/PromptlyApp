@@ -1,0 +1,164 @@
+[
+  {
+    "id": "prompt-whisperer",
+    "title": "Prompt Whisperer",
+    "description": "Score 90+ on a single exercise",
+    "icon": "🎯",
+    "rarity": "rare",
+    "category": "mastery",
+    "isHidden": false
+  },
+  {
+    "id": "perfect-set",
+    "title": "Perfect Set",
+    "description": "Score 85+ on all 5 exercises in a set",
+    "icon": "💎",
+    "rarity": "epic",
+    "category": "mastery",
+    "isHidden": false
+  },
+  {
+    "id": "cics-master",
+    "title": "CICS Master",
+    "description": "Score 9+ on all four CICS dimensions in one exercise",
+    "icon": "🏆",
+    "rarity": "epic",
+    "category": "mastery",
+    "isHidden": false
+  },
+  {
+    "id": "one-shot-wonder",
+    "title": "One-Shot Wonder",
+    "description": "Score 95+ on a Hallucination Mode exercise",
+    "icon": "⚡",
+    "rarity": "legendary",
+    "category": "mastery",
+    "isHidden": false
+  },
+  {
+    "id": "first-steps",
+    "title": "First Steps",
+    "description": "Complete your first exercise set",
+    "icon": "👶",
+    "rarity": "common",
+    "category": "mastery",
+    "isHidden": false
+  },
+  {
+    "id": "getting-warmed-up",
+    "title": "Getting Warmed Up",
+    "description": "Complete 5 exercise sets",
+    "icon": "🔥",
+    "rarity": "common",
+    "category": "mastery",
+    "isHidden": false
+  },
+  {
+    "id": "daily-driver",
+    "title": "Daily Driver",
+    "description": "Maintain a 7-day streak",
+    "icon": "📅",
+    "rarity": "rare",
+    "category": "consistency",
+    "isHidden": false
+  },
+  {
+    "id": "prompt-machine",
+    "title": "Prompt Machine",
+    "description": "Maintain a 30-day streak",
+    "icon": "🤖",
+    "rarity": "epic",
+    "category": "consistency",
+    "isHidden": false
+  },
+  {
+    "id": "centurion",
+    "title": "Centurion",
+    "description": "Maintain a 100-day streak",
+    "icon": "🏛️",
+    "rarity": "legendary",
+    "category": "consistency",
+    "isHidden": false
+  },
+  {
+    "id": "genre-bender",
+    "title": "Genre Bender",
+    "description": "Complete sets in 5+ different categories",
+    "icon": "🎨",
+    "rarity": "rare",
+    "category": "exploration",
+    "isHidden": false
+  },
+  {
+    "id": "framework-collector",
+    "title": "Framework Collector",
+    "description": "Use all available frameworks",
+    "icon": "📚",
+    "rarity": "rare",
+    "category": "exploration",
+    "isHidden": false
+  },
+  {
+    "id": "difficulty-climber",
+    "title": "Difficulty Climber",
+    "description": "Complete sets at all 3 difficulty levels",
+    "icon": "🧗",
+    "rarity": "common",
+    "category": "exploration",
+    "isHidden": false
+  },
+  {
+    "id": "night-owl",
+    "title": "Night Owl",
+    "description": "Complete a set between midnight and 5am",
+    "icon": "🦉",
+    "rarity": "rare",
+    "category": "exploration",
+    "isHidden": false
+  },
+  {
+    "id": "ten-sets",
+    "title": "Dedicated Learner",
+    "description": "Complete 10 exercise sets",
+    "icon": "📖",
+    "rarity": "rare",
+    "category": "exploration",
+    "isHidden": false
+  },
+  {
+    "id": "efficiency-expert",
+    "title": "Efficiency Expert",
+    "description": "Score 80+ with a prompt under 50 words",
+    "icon": "✂️",
+    "rarity": "epic",
+    "category": "hidden",
+    "isHidden": true
+  },
+  {
+    "id": "the-reversal",
+    "title": "The Reversal",
+    "description": "Score 90+ on a bad-prompt debugging exercise",
+    "icon": "🔄",
+    "rarity": "epic",
+    "category": "hidden",
+    "isHidden": true
+  },
+  {
+    "id": "speedrunner",
+    "title": "Speedrunner",
+    "description": "Complete a full set in under 3 minutes",
+    "icon": "⏱️",
+    "rarity": "legendary",
+    "category": "hidden",
+    "isHidden": true
+  },
+  {
+    "id": "comeback-kid",
+    "title": "Comeback Kid",
+    "description": "Score 85+ after previously scoring below 50",
+    "icon": "🚀",
+    "rarity": "rare",
+    "category": "hidden",
+    "isHidden": true
+  }
+]

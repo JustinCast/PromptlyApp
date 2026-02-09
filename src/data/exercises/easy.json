@@ -1,0 +1,128 @@
+[
+  {
+    "id": "easy-01",
+    "difficulty": "easy",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You're a junior developer who needs to write a Python function that takes a list of numbers and returns only the even ones. Write a prompt asking an AI coding assistant to help you create this function.",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
+    "hints": ["Mention the programming language", "Describe what the function should accept and return", "Consider asking for examples"],
+    "tags": ["python", "beginner", "functions"]
+  },
+  {
+    "id": "easy-02",
+    "difficulty": "easy",
+    "category": "writing",
+    "type": "scenario",
+    "scenario": "You need to write a professional email to your team announcing that the weekly meeting time has changed from Tuesday 2pm to Thursday 10am, starting next week. Write a prompt to get an AI to draft this email for you.",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
+    "hints": ["Include the specific details (old time, new time)", "Mention the tone you want", "Specify the audience"],
+    "tags": ["email", "professional", "communication"]
+  },
+  {
+    "id": "easy-03",
+    "difficulty": "easy",
+    "category": "summarization",
+    "type": "scenario",
+    "scenario": "You just finished reading a long research paper about the effects of remote work on productivity. You need a concise summary to share with your manager. Write a prompt to get an AI to help you create this summary.",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
+    "hints": ["Specify the desired length", "Mention who will read the summary", "Consider what aspects to focus on"],
+    "tags": ["summarization", "professional", "research"]
+  },
+  {
+    "id": "easy-04",
+    "difficulty": "easy",
+    "category": "data-analysis",
+    "type": "comparison",
+    "scenario": "You need an AI to analyze sales data from last quarter. Which prompt is better and why?",
+    "optionA": "Analyze my sales data and tell me what happened.",
+    "optionB": "Analyze the attached Q3 2025 sales CSV data. Identify the top 3 performing products by revenue, any month-over-month trends, and flag any products with declining sales. Present findings as bullet points.",
+    "correctOption": "B",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1.5 },
+    "hints": ["Think about which prompt gives the AI more to work with"],
+    "tags": ["data-analysis", "comparison", "sales"]
+  },
+  {
+    "id": "easy-05",
+    "difficulty": "easy",
+    "category": "creative",
+    "type": "scenario",
+    "scenario": "You want to create a fun social media post for your company's Instagram account announcing a new coffee flavor at your coffee shop. Write a prompt to get an AI to draft this post.",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
+    "hints": ["Describe the brand voice/tone", "Mention the platform and its style", "Include details about the new flavor"],
+    "tags": ["creative", "social-media", "marketing"]
+  },
+  {
+    "id": "easy-06",
+    "difficulty": "easy",
+    "category": "code-generation",
+    "type": "debug",
+    "scenario": "A colleague wrote this prompt to get help with a CSS layout issue. Rewrite it to be more effective.",
+    "flawedPrompt": "my css is broken fix it",
+    "rubricWeights": { "context": 1.5, "intent": 1, "clarity": 1, "specificity": 1.5 },
+    "hints": ["What CSS problem are they having?", "What does the layout look like vs. what they want?", "What have they tried?"],
+    "tags": ["css", "debugging", "web"]
+  },
+  {
+    "id": "easy-07",
+    "difficulty": "easy",
+    "category": "writing",
+    "type": "scenario",
+    "scenario": "You're a student who needs to write a 5-paragraph essay outline about climate change for your environmental science class. Write a prompt to get an AI to help you create this outline.",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
+    "hints": ["Mention the class and academic level", "Specify the essay structure", "Include any particular angle or thesis"],
+    "tags": ["writing", "academic", "outline"]
+  },
+  {
+    "id": "easy-08",
+    "difficulty": "easy",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You need a simple HTML page with a navigation bar, a hero section with a title and subtitle, and a footer. Write a prompt to get an AI to generate this page for you.",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
+    "hints": ["Specify the content for each section", "Mention any styling preferences", "Include desired technologies (plain HTML/CSS, or frameworks)"],
+    "tags": ["html", "web", "beginner"]
+  },
+  {
+    "id": "easy-09",
+    "difficulty": "easy",
+    "category": "summarization",
+    "type": "constraint",
+    "scenario": "Write a prompt asking an AI to explain what machine learning is. Your prompt must be under 40 words but still include context about your audience (a non-technical executive) and the desired format.",
+    "constraint": "Your prompt must be under 40 words",
+    "wordLimit": 40,
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1.5, "specificity": 1 },
+    "hints": ["Every word counts — be precise", "Mention who needs to understand it", "State the desired output format"],
+    "tags": ["constraint", "explanation", "concise"]
+  },
+  {
+    "id": "easy-10",
+    "difficulty": "easy",
+    "category": "debugging",
+    "type": "scenario",
+    "scenario": "Your Python script is throwing a 'KeyError' when trying to access a dictionary value, but only sometimes. Write a prompt asking an AI to help you debug this issue.",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
+    "hints": ["Describe when the error occurs", "Include the error message", "Mention what you've already tried"],
+    "tags": ["python", "debugging", "errors"]
+  },
+  {
+    "id": "easy-11",
+    "difficulty": "easy",
+    "category": "creative",
+    "type": "scenario",
+    "scenario": "You're planning a team building event and want creative activity ideas for a group of 15 remote workers. Write a prompt to brainstorm ideas with an AI.",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
+    "hints": ["Mention group size and that they're remote", "Specify any budget or time constraints", "Include team preferences or past activities"],
+    "tags": ["creative", "brainstorming", "team"]
+  },
+  {
+    "id": "easy-12",
+    "difficulty": "easy",
+    "category": "data-analysis",
+    "type": "scenario",
+    "scenario": "You have a spreadsheet of customer feedback comments (500 rows) and need to categorize them by sentiment (positive, negative, neutral). Write a prompt to get an AI to help you build a system for this.",
+    "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
+    "hints": ["Describe the data format", "Specify the categories you want", "Mention the volume and any accuracy requirements"],
+    "tags": ["data-analysis", "sentiment", "automation"]
+  }
+]
