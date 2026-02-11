@@ -60,8 +60,17 @@ export function PlayPage() {
     setPhase('scoring');
 
     try {
-      const dims = getFrameworkDimensions(framework);
-      const result = await score(prompt, currentExercise, currentSet.framework, currentSet.difficulty, dims);
+      // If the exercise's rubricWeights keys indicate a specific framework
+      // (e.g. DPI or AP dimensions), use that framework for scoring instead of
+      // the user's selection so the scored result aligns with the rubric.
+      const rubricKeys = Object.keys(currentExercise.rubricWeights);
+      const exerciseFramework = frameworks.find((f) =>
+        f.dimensions.length > 0 &&
+        rubricKeys.every((k) => f.dimensions.some((d) => d.key === k))
+      );
+      const effectiveFrameworkId = exerciseFramework?.id ?? currentSet.framework;
+      const dims = exerciseFramework?.dimensions ?? getFrameworkDimensions(framework);
+      const result = await score(prompt, currentExercise, effectiveFrameworkId, currentSet.difficulty, dims);
       const timeSpent = Math.round((Date.now() - exerciseStartTime) / 1000);
       const xp = calculateXP(result.overall, currentSet.difficulty, isStreakActive);
 
