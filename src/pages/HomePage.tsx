@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useGame } from '@/context/GameContext';
@@ -13,6 +13,33 @@ import frameworksData from '@/data/frameworks.json';
 import type { Framework } from '@/types';
 
 const frameworks = frameworksData as Framework[];
+
+const FUN_FACTS = [
+  'GPT-3 was trained on ~45 TB of text data — roughly the content of 90 million novels.',
+  'The word "prompt" comes from the Latin "promptus," meaning "brought forth."',
+  'Adding "Let\'s think step by step" to a prompt can improve GPT accuracy by over 40%.',
+  'The first chatbot, ELIZA, was created in 1966 — almost 60 years ago.',
+  'OpenAI\'s GPT-4 has ~1.7 trillion parameters. Your brain has ~100 trillion synapses.',
+  'Prompt engineers at top companies earn over $300K/year for crafting effective instructions.',
+  'Chain-of-thought prompting was discovered in a 2022 paper by Google Brain researchers.',
+  'The "temperature" setting in LLMs is borrowed from thermodynamics and statistical mechanics.',
+  'Few-shot prompting (giving examples) can outperform fine-tuning for many tasks.',
+  'The CICS framework was designed to ensure every prompt covers Context, Intent, Clarity, and Specificity.',
+  'In 2023, "prompt engineer" was named one of the fastest-growing job titles on LinkedIn.',
+  'Role-playing prompts ("You are a...") activate different response patterns in LLMs.',
+  'The average person writes 10,000+ prompts per year across search engines and AI tools.',
+  'Tree-of-thought prompting lets AI explore multiple reasoning paths simultaneously.',
+  'Claude\'s context window can handle ~150 pages of text in a single prompt.',
+  'The "DPI" framework (Design-Plan-Implement) treats planning as expensive and implementation as cheap to retry.',
+  'Negative prompting ("Don\'t do X") is often less effective than positive framing ("Do Y instead").',
+  'The Active Partner framework fights "compliance bias" — AI\'s tendency to silently agree even when wrong.',
+  'Self-consistency prompting asks the LLM to solve a problem multiple times and picks the majority answer.',
+  'Adding constraints like word limits often produces more creative and focused AI outputs.',
+  'The term "hallucination" in AI refers to confident generation of incorrect information.',
+  'System prompts are processed differently from user messages by most LLMs.',
+  'Retrieval-Augmented Generation (RAG) reduces hallucinations by grounding responses in real data.',
+  'The first "jailbreak" prompts appeared within hours of ChatGPT\'s public release.',
+];
 
 const container = {
   hidden: { opacity: 0 },
@@ -32,6 +59,9 @@ export function HomePage() {
 
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('medium');
   const [selectedFramework, setSelectedFramework] = useState(state.settings.preferredFramework);
+
+  // Pick a random fun fact on each visit/render
+  const funFact = useMemo(() => FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)], []);
 
   const dailyChallenge = getDailyChallenge();
   const dailyCompleted = dailyChallenge
@@ -224,18 +254,27 @@ export function HomePage() {
             {state.achievements.length} unlocked
           </div>
         </button>
-        <a
-          href="https://promptly.app"
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          onClick={() => navigate('/score')}
           className="rounded-xl border border-border bg-bg-card p-4 text-left transition-colors hover:border-border-hover"
         >
-          <span className="text-2xl">🚀</span>
-          <div className="mt-2 text-sm font-medium">Promptly Extension</div>
+          <span className="text-2xl">🔍</span>
+          <div className="mt-2 text-sm font-medium">Score a Prompt</div>
           <div className="text-xs text-text-muted">
-            Get the Cursor extension
+            Get instant feedback
           </div>
-        </a>
+        </button>
+      </motion.div>
+
+      {/* Fun Fact */}
+      <motion.div
+        variants={item}
+        className="rounded-xl border border-border bg-bg-card-alt px-5 py-4"
+      >
+        <p className="text-sm leading-relaxed text-text-secondary">
+          <span className="mr-1.5 font-semibold text-accent">Did you know?</span>
+          {funFact}
+        </p>
       </motion.div>
     </motion.div>
   );

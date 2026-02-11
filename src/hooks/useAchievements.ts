@@ -28,10 +28,10 @@ export function useAchievements() {
         if (unlockAchievement('prompt-whisperer')) newlyUnlocked.push('prompt-whisperer');
       }
 
-      // CICS Master — 9+ on all four dimensions
-      const { context, intent, clarity, specificity } = result.scoring.scores;
+      // CICS Master — 9+ on all dimensions (works for any framework)
+      const allDimensions9Plus = Object.values(result.scoring.scores).every((v) => v >= 9);
       if (
-        context >= 9 && intent >= 9 && clarity >= 9 && specificity >= 9 &&
+        allDimensions9Plus &&
         !state.achievements.includes('cics-master')
       ) {
         if (unlockAchievement('cics-master')) newlyUnlocked.push('cics-master');
@@ -138,9 +138,9 @@ export function useAchievements() {
         if (unlockAchievement('genre-bender')) newlyUnlocked.push('genre-bender');
       }
 
-      // Framework Collector — all frameworks used
+      // Framework Collector — 3+ frameworks used
       if (
-        state.profile.frameworksUsed.length >= 2 &&
+        state.profile.frameworksUsed.length >= 3 &&
         !state.achievements.includes('framework-collector')
       ) {
         if (unlockAchievement('framework-collector')) newlyUnlocked.push('framework-collector');

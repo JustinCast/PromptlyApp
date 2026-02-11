@@ -1,5 +1,5 @@
-import type { Difficulty, CICSScores, ScoringResult, ExerciseResult, Exercise } from '@/types';
-import { BASE_XP } from '@/types';
+import type { Difficulty, DimensionScores, ScoringResult, Exercise, FrameworkDimension } from '@/types';
+import { BASE_XP, CICS_DIMENSIONS, RANKS, type RankInfo } from '@/types';
 
 // ─── XP Calculation ───
 export function calculateXP(
@@ -27,8 +27,6 @@ export function calculateXP(
 }
 
 // ─── Rank from XP ───
-import { RANKS, type RankInfo } from '@/types';
-
 export function getRankFromXP(xp: number): RankInfo {
   for (let i = RANKS.length - 1; i >= 0; i--) {
     if (xp >= RANKS[i].minXP) return RANKS[i];
@@ -71,26 +69,27 @@ export function getScoreEmoji(score: number): string {
   return '🟥';
 }
 
-// ─── Overall score from CICS dimensions ───
+// ─── Overall score from dynamic dimensions ───
 export function calculateOverallScore(
-  scores: CICSScores,
-  rubricWeights: Exercise['rubricWeights'],
+  scores: DimensionScores,
+  rubricWeights: Record<string, number>,
   difficulty: Difficulty
 ): number {
-  const totalWeight =
-    rubricWeights.context + rubricWeights.intent + rubricWeights.clarity + rubricWeights.specificity;
+  const scoreKeys = Object.keys(scores);
 
-  const weightedSum =
-    (scores.context * rubricWeights.context +
-      scores.intent * rubricWeights.intent +
-      scores.clarity * rubricWeights.clarity +
-      scores.specificity * rubricWeights.specificity) /
-    totalWeight;
+  // Check if rubricWeights keys match scores keys; if not, use equal weights
+  const weightsMatch = scoreKeys.every((k) => rubricWeights[k] !== undefined);
+  const weights = weightsMatch
+    ? rubricWeights
+    : Object.fromEntries(scoreKeys.map((k) => [k, 1]));
+
+  const totalWeight = scoreKeys.reduce((sum, k) => sum + (weights[k] || 1), 0);
+  const weightedSum = scoreKeys.reduce((sum, k) => sum + scores[k] * (weights[k] || 1), 0) / totalWeight;
 
   // Scale 1-10 to 0-100
   const baseScore = (weightedSum / 10) * 100;
 
-  // Difficulty multiplier (higher difficulty = slightly stricter)
+  // Difficulty multiplier
   const multipliers: Record<Difficulty, number> = {
     easy: 1.05,
     medium: 1.0,
@@ -105,7 +104,8 @@ export async function scorePrompt(
   prompt: string,
   exercise: Exercise,
   framework: string,
-  difficulty: Difficulty
+  difficulty: Difficulty,
+  dimensions?: FrameworkDimension[]
 ): Promise<ScoringResult> {
   const response = await fetch('/api/score', {
     method: 'POST',
@@ -118,6 +118,7 @@ export async function scorePrompt(
       difficulty,
       flawedPrompt: exercise.flawedPrompt || null,
       constraint: exercise.constraint || null,
+      dimensions: dimensions || undefined,
     }),
   });
 
@@ -139,6 +140,7 @@ export async function scoreFreeformPrompt(prompt: string): Promise<ScoringResult
       exerciseType: 'scenario',
       framework: 'cics',
       difficulty: 'medium',
+      dimensions: CICS_DIMENSIONS.map(({ key, label, description }) => ({ key, label, description })),
     }),
   });
 
@@ -150,25 +152,31 @@ export async function scoreFreeformPrompt(prompt: string): Promise<ScoringResult
 }
 
 // ─── Fallback scoring (client-side, for when API is unavailable) ───
-export function fallbackScore(prompt: string, exercise: Exercise): ScoringResult {
+export function fallbackScore(
+  prompt: string,
+  exercise: Exercise,
+  dimensionKeys?: string[]
+): ScoringResult {
+  const keys = dimensionKeys || CICS_DIMENSIONS.map((d) => d.key);
   const words = prompt.trim().split(/\s+/).length;
   const sentences = prompt.split(/[.!?]+/).filter(Boolean).length;
 
-  // Simple heuristic scoring
-  const hasContext = words > 20 ? 7 : words > 10 ? 5 : 3;
-  const hasIntent = /\b(create|write|generate|build|help|explain|analyze|fix|review|design)\b/i.test(prompt) ? 7 : 4;
-  const hasClarity = sentences >= 2 && words > 15 ? 7 : 5;
-  const hasSpecificity =
-    (/\b(format|example|length|output|constraint|requirement|must|should)\b/i.test(prompt) ? 2 : 0) +
-    (words > 30 ? 3 : words > 15 ? 2 : 1) +
-    (/\d/.test(prompt) ? 2 : 0);
+  // Heuristic base scores
+  const baseHeuristic = words > 20 ? 7 : words > 10 ? 5 : 3;
+  const intentBonus = /\b(create|write|generate|build|help|explain|analyze|fix|review|design|plan|implement)\b/i.test(prompt) ? 2 : 0;
+  const clarityBonus = sentences >= 2 && words > 15 ? 2 : 0;
+  const specificityBonus =
+    (/\b(format|example|length|output|constraint|requirement|must|should|step)\b/i.test(prompt) ? 1 : 0) +
+    (words > 30 ? 1 : 0) +
+    (/\d/.test(prompt) ? 1 : 0);
 
-  const scores: CICSScores = {
-    context: Math.min(10, hasContext + Math.floor(Math.random() * 2)),
-    intent: Math.min(10, hasIntent + Math.floor(Math.random() * 2)),
-    clarity: Math.min(10, hasClarity + Math.floor(Math.random() * 2)),
-    specificity: Math.min(10, hasSpecificity + Math.floor(Math.random() * 2)),
-  };
+  const scores: DimensionScores = {};
+  for (const key of keys) {
+    const base = baseHeuristic + Math.floor(Math.random() * 2);
+    // Give slight bonuses based on key-agnostic heuristics
+    const bonus = intentBonus + clarityBonus + specificityBonus;
+    scores[key] = Math.min(10, Math.max(1, base + Math.floor(bonus / keys.length)));
+  }
 
   const overall = calculateOverallScore(scores, exercise.rubricWeights, exercise.difficulty);
 
@@ -178,46 +186,33 @@ export function fallbackScore(prompt: string, exercise: Exercise): ScoringResult
     feedback: generateFallbackFeedback(scores),
     enhanced_prompt: `[Enhanced version would be generated by AI] ${prompt}`,
     improvements: generateFallbackImprovements(scores),
-    dimension_tips: generateFallbackDimensionTips(scores),
+    dimension_tips: generateFallbackDimensionTips(keys, scores),
   };
 }
 
-function generateFallbackFeedback(scores: CICSScores): string {
-  const weakest = Object.entries(scores).sort(([, a], [, b]) => a - b)[0];
-  const strongest = Object.entries(scores).sort(([, a], [, b]) => b - a)[0];
-
-  const feedbackMap: Record<string, string> = {
-    context: 'Try adding more background information about your situation and needs.',
-    intent: 'Make your goal or desired outcome more explicit.',
-    clarity: 'Consider restructuring for clarity — break complex requests into steps.',
-    specificity: 'Add concrete details like format, length, or constraints.',
-  };
-
-  return `Strong ${strongest[0]}, but ${feedbackMap[weakest[0]]}`;
+function generateFallbackFeedback(scores: DimensionScores): string {
+  const entries = Object.entries(scores);
+  const weakest = entries.sort(([, a], [, b]) => a - b)[0];
+  const strongest = entries.sort(([, a], [, b]) => b - a)[0];
+  return `Strong ${strongest[0]}, but consider improving your ${weakest[0]} score.`;
 }
 
-function generateFallbackImprovements(scores: CICSScores): string[] {
+function generateFallbackImprovements(scores: DimensionScores): string[] {
   const improvements: string[] = [];
-  if (scores.context < 7) improvements.push('Add more context about your situation and background');
-  if (scores.intent < 7) improvements.push('State your goal or desired outcome more clearly');
-  if (scores.clarity < 7) improvements.push('Break down the request into clearer steps');
-  if (scores.specificity < 7) improvements.push('Include specific details like format, length, or examples');
-  return improvements.length > 0 ? improvements : ['Good prompt overall! Minor refinements could improve specificity.'];
+  for (const [key, val] of Object.entries(scores)) {
+    if (val < 7) {
+      improvements.push(`Improve your ${key} — add more detail and structure for this dimension.`);
+    }
+  }
+  return improvements.length > 0 ? improvements : ['Good prompt overall! Minor refinements could improve your scores.'];
 }
 
-function generateFallbackDimensionTips(scores: CICSScores) {
-  return {
-    context: scores.context < 7
-      ? 'Try adding background details like your role, the project type, and any relevant constraints.'
-      : 'Good context! You could further improve by mentioning the target audience or environment.',
-    intent: scores.intent < 7
-      ? 'Make your goal explicit — start with "I need you to..." or "Generate a..." to clarify the desired outcome.'
-      : 'Clear intent! Consider specifying the format or type of response you expect.',
-    clarity: scores.clarity < 7
-      ? 'Break your prompt into numbered steps or sections to make it easier to follow.'
-      : 'Well-structured! You could add section headers for even more clarity.',
-    specificity: scores.specificity < 7
-      ? 'Add concrete details: word count, format, examples, edge cases, or constraints.'
-      : 'Good specificity! Consider adding example input/output pairs for even better results.',
-  };
+function generateFallbackDimensionTips(keys: string[], scores: DimensionScores): Record<string, string> {
+  const tips: Record<string, string> = {};
+  for (const key of keys) {
+    tips[key] = scores[key] < 7
+      ? `Your ${key} score is low. Try adding more explicit detail related to ${key} in your prompt.`
+      : `Good ${key}! You could further refine this dimension with more specific examples.`;
+  }
+  return tips;
 }

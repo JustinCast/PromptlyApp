@@ -120,5 +120,45 @@
     "rubricWeights": { "context": 1.5, "intent": 1, "clarity": 1, "specificity": 1.2 },
     "hints": ["Include environment details", "Describe what changed recently"],
     "tags": ["docker", "kubernetes", "debugging", "infrastructure"]
+  },
+  {
+    "id": "med-13",
+    "difficulty": "medium",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You need to build a REST API for a task management system with user authentication, CRUD operations, and role-based permissions. Using the Design-Plan-Implement framework, write a prompt that: (1) explores the problem with the AI to produce a clear design spec, (2) requests a step-by-step plan with checkpoints, and (3) asks for incremental implementation starting with the data models.",
+    "rubricWeights": { "design": 1.2, "plan": 1, "implement": 1.2 },
+    "hints": ["Describe the architecture before asking for code", "Request a plan that can be saved as a checkpoint", "Break implementation into small, reviewable increments"],
+    "tags": ["dpi", "api", "backend", "architecture"]
+  },
+  {
+    "id": "med-14",
+    "difficulty": "medium",
+    "category": "enterprise",
+    "type": "scenario",
+    "scenario": "You're designing a customer onboarding workflow for a SaaS platform. The workflow involves email sequences, in-app tooltips, and a checklist. Use the Design-Plan-Implement approach to write a prompt that first explores the user journey, then creates a phased implementation plan, and finally requests the first phase to be built.",
+    "rubricWeights": { "design": 1, "plan": 1.2, "implement": 1 },
+    "hints": ["Map out the user journey in the design phase", "Create phases with clear deliverables", "Start with the highest-impact feature first"],
+    "tags": ["dpi", "enterprise", "onboarding", "workflow"]
+  },
+  {
+    "id": "med-15",
+    "difficulty": "medium",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You're working with an AI to refactor a legacy codebase from callbacks to async/await. Write a prompt using the Active Partner approach: grant explicit permission for the AI to flag risky refactoring decisions, challenge your assumptions about the migration order, say 'I don't understand' when specs are unclear, and propose alternative approaches. Set ground rules for how you'll collaborate.",
+    "rubricWeights": { "pushback": 1.2, "interpret": 1, "collaborate": 1.2, "groundrules": 1 },
+    "hints": ["Explicitly state the AI can disagree with your approach", "Ask it to explain its interpretation of the codebase before refactoring", "Define roles: you steer, it suggests and flags risks"],
+    "tags": ["ap", "refactoring", "collaboration", "async"]
+  },
+  {
+    "id": "med-16",
+    "difficulty": "medium",
+    "category": "enterprise",
+    "type": "scenario",
+    "scenario": "You're developing a marketing strategy with an AI assistant. You have a $50K budget and 3-month timeline for a product launch. Write a prompt using the Active Partner framework: set ground rules for the collaboration, ask the AI to challenge your budget allocation assumptions, invite it to propose alternatives to your initial channel strategy, and request that it explains its reasoning before making recommendations.",
+    "rubricWeights": { "pushback": 1, "interpret": 1.2, "collaborate": 1, "groundrules": 1.2 },
+    "hints": ["Define the AI's role explicitly", "Ask 'Do you have any questions about this brief?'", "Request that it flags contradictions in your requirements"],
+    "tags": ["ap", "marketing", "strategy", "collaboration"]
   }
 ]

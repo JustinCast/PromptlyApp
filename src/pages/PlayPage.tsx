@@ -11,6 +11,7 @@ import { getExerciseById } from '@/data/exercises';
 import { ExerciseCard } from '@/components/game/ExerciseCard';
 import { ScoreReveal } from '@/components/game/ScoreReveal';
 import type { Exercise, Framework, ExerciseResult, ScoringResult } from '@/types';
+import { getFrameworkDimensions } from '@/types';
 import frameworksData from '@/data/frameworks.json';
 
 const frameworks = frameworksData as Framework[];
@@ -59,7 +60,8 @@ export function PlayPage() {
     setPhase('scoring');
 
     try {
-      const result = await score(prompt, currentExercise, currentSet.framework, currentSet.difficulty);
+      const dims = getFrameworkDimensions(framework);
+      const result = await score(prompt, currentExercise, currentSet.framework, currentSet.difficulty, dims);
       const timeSpent = Math.round((Date.now() - exerciseStartTime) / 1000);
       const xp = calculateXP(result.overall, currentSet.difficulty, isStreakActive);
 

@@ -1,18 +1,17 @@
 import { motion } from 'framer-motion';
-import type { CICSScores } from '@/types';
+import type { DimensionScores } from '@/types';
+
+interface RadarLabel {
+  key: string;
+  label: string;
+}
 
 interface RadarChartProps {
-  scores: CICSScores;
+  scores: DimensionScores;
+  labels?: RadarLabel[];
   size?: number;
   animated?: boolean;
 }
-
-const LABELS = [
-  { key: 'context' as const, label: 'Context', angle: -90 },
-  { key: 'intent' as const, label: 'Intent', angle: 0 },
-  { key: 'specificity' as const, label: 'Specificity', angle: 90 },
-  { key: 'clarity' as const, label: 'Clarity', angle: 180 },
-];
 
 function polarToCartesian(
   cx: number,
@@ -27,7 +26,17 @@ function polarToCartesian(
   };
 }
 
-export function RadarChart({ scores, size = 200, animated = true }: RadarChartProps) {
+export function RadarChart({ scores, labels, size = 200, animated = true }: RadarChartProps) {
+  // Build labels from scores keys if not provided
+  const resolvedLabels: (RadarLabel & { angle: number })[] = (() => {
+    const keys = labels || Object.keys(scores).map((k) => ({ key: k, label: k.charAt(0).toUpperCase() + k.slice(1) }));
+    const n = keys.length;
+    return keys.map((l, i) => ({
+      ...l,
+      angle: (360 / n) * i - 90,
+    }));
+  })();
+
   const cx = size / 2;
   const cy = size / 2;
   const maxRadius = size * 0.38;
@@ -36,8 +45,8 @@ export function RadarChart({ scores, size = 200, animated = true }: RadarChartPr
   const rings = [0.25, 0.5, 0.75, 1.0];
 
   // Score points
-  const points = LABELS.map((l) => {
-    const value = scores[l.key] / 10;
+  const points = resolvedLabels.map((l) => {
+    const value = (scores[l.key] || 0) / 10;
     const r = value * maxRadius;
     return polarToCartesian(cx, cy, r, l.angle);
   });
@@ -45,7 +54,7 @@ export function RadarChart({ scores, size = 200, animated = true }: RadarChartPr
   const pathData = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
 
   // Label positions
-  const labelPositions = LABELS.map((l) => {
+  const labelPositions = resolvedLabels.map((l) => {
     const pos = polarToCartesian(cx, cy, maxRadius + 20, l.angle);
     return { ...l, ...pos };
   });
@@ -55,7 +64,7 @@ export function RadarChart({ scores, size = 200, animated = true }: RadarChartPr
       {/* Grid rings */}
       {rings.map((ring, i) => {
         const r = ring * maxRadius;
-        const gridPoints = LABELS.map((l) => polarToCartesian(cx, cy, r, l.angle));
+        const gridPoints = resolvedLabels.map((l) => polarToCartesian(cx, cy, r, l.angle));
         const gridPath = gridPoints.map((p, j) => `${j === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
         return (
           <path key={i} d={gridPath} fill="none" stroke="var(--color-border)" strokeWidth="1" opacity={0.5} />
@@ -63,7 +72,7 @@ export function RadarChart({ scores, size = 200, animated = true }: RadarChartPr
       })}
 
       {/* Axis lines */}
-      {LABELS.map((l, i) => {
+      {resolvedLabels.map((l, i) => {
         const end = polarToCartesian(cx, cy, maxRadius, l.angle);
         return (
           <line key={i} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="var(--color-border)" strokeWidth="1" opacity={0.3} />
@@ -109,7 +118,7 @@ export function RadarChart({ scores, size = 200, animated = true }: RadarChartPr
         >
           {l.label}
           <tspan x={l.x} dy="14" className="fill-text-primary font-mono text-xs font-semibold">
-            {scores[l.key]}/10
+            {scores[l.key] || 0}/10
           </tspan>
         </text>
       ))}

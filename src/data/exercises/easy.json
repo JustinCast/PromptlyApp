@@ -124,5 +124,45 @@
     "rubricWeights": { "context": 1, "intent": 1, "clarity": 1, "specificity": 1 },
     "hints": ["Describe the data format", "Specify the categories you want", "Mention the volume and any accuracy requirements"],
     "tags": ["data-analysis", "sentiment", "automation"]
+  },
+  {
+    "id": "easy-13",
+    "difficulty": "easy",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You want an AI to help you build a personal portfolio website. Using the Design-Plan-Implement framework, write a prompt that first explores the problem (what pages, layout, content), then asks for a step-by-step plan, and finally requests incremental implementation starting with the homepage.",
+    "rubricWeights": { "design": 1, "plan": 1, "implement": 1 },
+    "hints": ["Start with the design phase — describe what you want before jumping to code", "Ask for a plan with clear milestones", "Request incremental builds with review points"],
+    "tags": ["dpi", "web", "portfolio", "beginner"]
+  },
+  {
+    "id": "easy-14",
+    "difficulty": "easy",
+    "category": "writing",
+    "type": "scenario",
+    "scenario": "You need to write a blog post about healthy eating habits. Using the Design-Plan-Implement approach, write a prompt that explores the topic first, creates an outline plan, and then asks the AI to write the post section by section.",
+    "rubricWeights": { "design": 1, "plan": 1, "implement": 1 },
+    "hints": ["Define the audience and tone in the design phase", "Create a structured outline before writing", "Ask for one section at a time"],
+    "tags": ["dpi", "writing", "content", "beginner"]
+  },
+  {
+    "id": "easy-15",
+    "difficulty": "easy",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You're asking an AI to create a simple to-do list app. Write a prompt using the Active Partner approach: explicitly grant the AI permission to push back on unclear requirements, ask clarifying questions, and suggest better approaches. Include questions like 'What do you think would work better?' to establish two-way dialogue.",
+    "rubricWeights": { "pushback": 1, "interpret": 1, "collaborate": 1, "groundrules": 1 },
+    "hints": ["Tell the AI it can disagree with you", "Ask it to confirm its understanding before coding", "Include a question inviting its opinion"],
+    "tags": ["ap", "code-generation", "collaboration", "beginner"]
+  },
+  {
+    "id": "easy-16",
+    "difficulty": "easy",
+    "category": "creative",
+    "type": "scenario",
+    "scenario": "You want AI help brainstorming a name for your new mobile app. Write a prompt using the Active Partner framework: set ground rules for the interaction, invite the AI to challenge your assumptions about naming, and ask it to explain its reasoning before suggesting names.",
+    "rubricWeights": { "pushback": 1, "interpret": 1, "collaborate": 1, "groundrules": 1 },
+    "hints": ["Set clear ground rules for the conversation", "Ask the AI to explain its naming rationale", "Invite it to push back if your requirements are contradictory"],
+    "tags": ["ap", "creative", "brainstorming", "beginner"]
   }
 ]

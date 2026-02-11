@@ -39,12 +39,11 @@ export function ScorePage() {
   };
 
   const dimensions = result
-    ? [
-        { key: 'context', label: 'Context', value: result.scores.context },
-        { key: 'intent', label: 'Intent', value: result.scores.intent },
-        { key: 'clarity', label: 'Clarity', value: result.scores.clarity },
-        { key: 'specificity', label: 'Specificity', value: result.scores.specificity },
-      ]
+    ? Object.entries(result.scores).map(([key, value]) => ({
+        key,
+        label: key.charAt(0).toUpperCase() + key.slice(1),
+        value,
+      }))
     : [];
 
   return (
@@ -53,7 +52,7 @@ export function ScorePage() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="font-display text-2xl font-bold">Score a Prompt</h1>
         <p className="mt-1 text-sm text-text-secondary">
-          Paste any prompt and get an instant CICS breakdown with improvement suggestions.
+          Paste any prompt and get an instant breakdown with improvement suggestions.
         </p>
       </motion.div>
 
@@ -151,7 +150,7 @@ export function ScorePage() {
                 {/* CICS bars */}
                 <div className="flex-1 space-y-3">
                   <h3 className="text-xs font-medium uppercase tracking-wider text-text-muted">
-                    CICS Breakdown
+                    Score Breakdown
                   </h3>
                   {dimensions.map((dim, i) => (
                     <motion.div
@@ -203,7 +202,7 @@ export function ScorePage() {
                         <span className="font-normal text-neutral-500">— How to improve</span>
                       </div>
                       <p className="text-sm leading-relaxed text-neutral-800">
-                        {result.dimension_tips[hoveredDimension as keyof typeof result.dimension_tips]}
+                        {result.dimension_tips[hoveredDimension] || `Try improving the ${hoveredDimension} dimension of your prompt.`}
                       </p>
                     </div>
                   </motion.div>

@@ -32,6 +32,64 @@
     ]
   },
   {
+    "id": "dpi",
+    "name": "Design-Plan-Implement",
+    "acronym": "DPI",
+    "description": "Break work into three phases — Design the solution, Plan the steps, then Implement incrementally. Planning is expensive; implementation is cheap to retry.",
+    "dimensions": [
+      {
+        "key": "design",
+        "label": "Design",
+        "description": "How well the prompt explores the problem and produces a clear design spec before jumping to code.",
+        "tip": "Did you describe the problem space, constraints, and desired architecture before asking for code?"
+      },
+      {
+        "key": "plan",
+        "label": "Plan",
+        "description": "Whether the prompt includes or requests a concrete, step-by-step plan with checkpoints.",
+        "tip": "Did you ask for a plan with milestones, or did you jump straight to implementation?"
+      },
+      {
+        "key": "implement",
+        "label": "Implement",
+        "description": "How well the prompt guides incremental implementation with review and steering points.",
+        "tip": "Did you break the work into small increments with review points, or ask for everything at once?"
+      }
+    ]
+  },
+  {
+    "id": "ap",
+    "name": "Active Partner",
+    "acronym": "AP",
+    "description": "Treat AI as an active collaborator — grant permission to push back, challenge assumptions, and propose alternatives instead of silently complying.",
+    "dimensions": [
+      {
+        "key": "pushback",
+        "label": "Push Back",
+        "description": "Whether the prompt explicitly grants the AI permission to challenge unclear instructions and flag contradictions.",
+        "tip": "Did you tell the AI it can disagree, say 'I don't understand', or propose alternatives?"
+      },
+      {
+        "key": "interpret",
+        "label": "Interpret",
+        "description": "Whether the prompt asks the AI to explain its interpretation before acting.",
+        "tip": "Did you ask the AI to restate the problem or confirm understanding before proceeding?"
+      },
+      {
+        "key": "collaborate",
+        "label": "Collaborate",
+        "description": "How well the prompt establishes a two-way dialogue rather than one-way commands.",
+        "tip": "Did you include questions like 'What do you think?' or 'What would work better?'"
+      },
+      {
+        "key": "groundrules",
+        "label": "Ground Rules",
+        "description": "Whether the prompt sets clear expectations, roles, and boundaries for the interaction.",
+        "tip": "Did you define the AI's role, your role, and the rules of engagement?"
+      }
+    ]
+  },
+  {
     "id": "none",
     "name": "No Framework",
     "acronym": "Free",

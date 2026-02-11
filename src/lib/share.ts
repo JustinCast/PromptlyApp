@@ -10,26 +10,18 @@ export function generateEmojiGrid(setResult: SetResult, streak: number, totalXP:
     .map((r) => getScoreEmoji(r.scoring.overall))
     .join('');
 
-  const cicsAvg = {
-    context: Math.round(
-      setResult.exerciseResults.reduce((s, r) => s + r.scoring.scores.context, 0) /
-        setResult.exerciseResults.length
-    ),
-    intent: Math.round(
-      setResult.exerciseResults.reduce((s, r) => s + r.scoring.scores.intent, 0) /
-        setResult.exerciseResults.length
-    ),
-    clarity: Math.round(
-      setResult.exerciseResults.reduce((s, r) => s + r.scoring.scores.clarity, 0) /
-        setResult.exerciseResults.length
-    ),
-    specificity: Math.round(
-      setResult.exerciseResults.reduce((s, r) => s + r.scoring.scores.specificity, 0) /
-        setResult.exerciseResults.length
-    ),
-  };
-
-  const cicsLine = `C:${getScoreEmoji(cicsAvg.context * 10)} I:${getScoreEmoji(cicsAvg.intent * 10)} C:${getScoreEmoji(cicsAvg.clarity * 10)} S:${getScoreEmoji(cicsAvg.specificity * 10)}`;
+  // Compute average across all dimensions dynamically
+  const firstScores = setResult.exerciseResults[0]?.scoring.scores || {};
+  const dimKeys = Object.keys(firstScores);
+  const dimLine = dimKeys
+    .map((key) => {
+      const avg = Math.round(
+        setResult.exerciseResults.reduce((s, r) => s + (r.scoring.scores[key] || 0), 0) /
+          setResult.exerciseResults.length
+      );
+      return `${key.charAt(0).toUpperCase()}:${getScoreEmoji(avg * 10)}`;
+    })
+    .join(' ');
 
   const rank = getRankFromXP(totalXP);
 
@@ -37,7 +29,7 @@ export function generateEmojiGrid(setResult: SetResult, streak: number, totalXP:
     `🧠 Promptly ${dayLabel}`,
     `${stars} ${setResult.overallScore}/100`,
     exerciseEmojis,
-    cicsLine,
+    dimLine,
   ];
 
   if (streak > 0) {

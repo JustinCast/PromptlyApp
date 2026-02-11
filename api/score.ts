@@ -18,12 +18,21 @@ function isRateLimited(ip: string): boolean {
   return entry.count > RATE_LIMIT;
 }
 
+// ─── Default CICS dimensions ───
+interface DimensionDef { key: string; label: string; description: string }
+const DEFAULT_DIMENSIONS: DimensionDef[] = [
+  { key: 'context', label: 'Context', description: 'Background information, relevant details, and the situation the AI needs to understand.' },
+  { key: 'intent', label: 'Intent', description: 'The clear goal or desired outcome of the prompt.' },
+  { key: 'clarity', label: 'Clarity', description: 'How well-structured and unambiguous the prompt is.' },
+  { key: 'specificity', label: 'Specificity', description: 'Concrete details like format, length, constraints, and examples.' },
+];
+
 // ─── System Prompt ───
-function buildSystemPrompt(framework: string, difficulty: string, exerciseType: string): string {
+function buildSystemPrompt(dimensions: DimensionDef[], difficulty: string, exerciseType: string): string {
   const difficultyGuidance = {
     easy: 'Score generously. This is a beginner-level exercise. Focus on whether the core intent is communicated.',
-    medium: 'Score fairly. This is a standard professional-level exercise. Expect clear context, intent, and reasonable specificity.',
-    hard: 'Score strictly. This is an expert-level exercise. Expect comprehensive context, precise intent, excellent clarity, and detailed specificity. Penalize vague or incomplete prompts.',
+    medium: 'Score fairly. This is a standard professional-level exercise. Expect clear structure and reasonable detail.',
+    hard: 'Score strictly. This is an expert-level exercise. Expect comprehensive detail in every dimension. Penalize vague or incomplete prompts.',
   }[difficulty] || 'Score fairly.';
 
   const typeGuidance = {
@@ -31,15 +40,19 @@ function buildSystemPrompt(framework: string, difficulty: string, exerciseType: 
     debug: 'The user was given a flawed prompt and asked to rewrite it. Evaluate how much they improved it.',
     constraint: 'The user had to write within specific constraints. Consider how well they worked within those limits.',
     comparison: 'The user chose between two prompts and explained why. Evaluate their reasoning.',
-    framework: 'The user filled in each CICS dimension separately. Evaluate each dimension and the overall coherence.',
+    framework: 'The user filled in each dimension separately. Evaluate each dimension and the overall coherence.',
   }[exerciseType] || 'Evaluate the prompt quality.';
 
-  return `You are an expert prompt engineering evaluator. Score the user's prompt on four CICS dimensions, each from 1-10:
+  const dimensionBullets = dimensions.map(
+    (d) => `- **${d.label}** (1-10): ${d.description}`
+  ).join('\n');
 
-- **Context** (1-10): How well does the prompt provide background, situation, and relevant details?
-- **Intent** (1-10): How clearly does the prompt state the goal or desired outcome?
-- **Clarity** (1-10): How well-structured, unambiguous, and easy to follow is the prompt?
-- **Specificity** (1-10): How concrete are the details (format, length, constraints, examples)?
+  const scoreKeys = dimensions.map((d) => `"${d.key}": <1-10>`).join(', ');
+  const tipKeys = dimensions.map((d) => `"${d.key}": "<specific tip for improving ${d.label.toLowerCase()} in this prompt>"`).join(',\n    ');
+
+  return `You are an expert prompt engineering evaluator. Score the user's prompt on the following dimensions, each from 1-10:
+
+${dimensionBullets}
 
 ${difficultyGuidance}
 
@@ -50,20 +63,17 @@ Also provide:
 2. Brief 1-2 sentence feedback highlighting strengths and areas for improvement
 3. An enhanced version of the prompt that addresses any weaknesses
 4. A list of specific improvements made
-5. For EACH CICS dimension, a short concrete tip showing how the user could improve that specific dimension of their prompt. Reference the user's actual prompt and give a specific rewrite snippet or actionable suggestion.
+5. For EACH dimension, a short concrete tip showing how the user could improve that specific dimension. Reference the user's actual prompt and give actionable suggestions.
 
 Respond ONLY with valid JSON in this exact format:
 {
-  "scores": { "context": <1-10>, "intent": <1-10>, "clarity": <1-10>, "specificity": <1-10> },
+  "scores": { ${scoreKeys} },
   "overall": <0-100>,
   "feedback": "<1-2 sentence feedback>",
   "enhanced_prompt": "<improved version of the prompt>",
   "improvements": ["<improvement 1>", "<improvement 2>", ...],
   "dimension_tips": {
-    "context": "<specific tip for improving context in this prompt>",
-    "intent": "<specific tip for improving intent in this prompt>",
-    "clarity": "<specific tip for improving clarity in this prompt>",
-    "specificity": "<specific tip for improving specificity in this prompt>"
+    ${tipKeys}
   }
 }`;
 }
@@ -80,7 +90,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(429).json({ error: 'Rate limit exceeded. Please wait a moment.' });
   }
 
-  const { prompt, scenario, exerciseType, framework, difficulty, flawedPrompt, constraint } = req.body;
+  const { prompt, scenario, exerciseType, difficulty, flawedPrompt, constraint } = req.body;
+  const dimensions: DimensionDef[] = req.body.dimensions || DEFAULT_DIMENSIONS;
 
   if (!prompt || !scenario) {
     return res.status(400).json({ error: 'Missing required fields: prompt, scenario' });
@@ -111,7 +122,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       body: JSON.stringify({
         model: 'llama-3.1-8b-instant',
         messages: [
-          { role: 'system', content: buildSystemPrompt(framework || 'cics', difficulty || 'medium', exerciseType || 'scenario') },
+          { role: 'system', content: buildSystemPrompt(dimensions, difficulty || 'medium', exerciseType || 'scenario') },
           { role: 'user', content: userMessage },
         ],
         temperature: 0.2,
@@ -133,27 +144,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(502).json({ error: 'Empty response from scoring service' });
     }
 
-    // Parse and validate
     const parsed = JSON.parse(content);
 
-    // Ensure all required fields exist
-    const scores = {
-      context: Math.min(10, Math.max(1, parsed.scores?.context || 5)),
-      intent: Math.min(10, Math.max(1, parsed.scores?.intent || 5)),
-      clarity: Math.min(10, Math.max(1, parsed.scores?.clarity || 5)),
-      specificity: Math.min(10, Math.max(1, parsed.scores?.specificity || 5)),
-    };
+    // Extract scores dynamically based on requested dimensions
+    const scores: Record<string, number> = {};
+    for (const dim of dimensions) {
+      scores[dim.key] = Math.min(10, Math.max(1, parsed.scores?.[dim.key] || 5));
+    }
 
-    // Calculate overall from CICS dimensions (don't trust LLM's overall)
-    const avg = (scores.context + scores.intent + scores.clarity + scores.specificity) / 4;
+    // Calculate overall from dimensions (don't trust LLM's overall)
+    const vals = Object.values(scores);
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
     const calculatedOverall = Math.min(100, Math.max(0, Math.round((avg / 10) * 100)));
 
-    const defaultTips = {
-      context: 'Add more background information about your situation and environment.',
-      intent: 'State your goal or desired outcome more explicitly.',
-      clarity: 'Break complex requests into numbered steps for clearer structure.',
-      specificity: 'Include concrete details like format, length, constraints, or examples.',
-    };
+    // Extract dimension tips
+    const dimension_tips: Record<string, string> = {};
+    for (const dim of dimensions) {
+      dimension_tips[dim.key] = parsed.dimension_tips?.[dim.key]
+        || `Try adding more detail related to ${dim.label.toLowerCase()} in your prompt.`;
+    }
 
     const result = {
       scores,
@@ -161,12 +170,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       feedback: parsed.feedback || 'Good effort! Keep practicing to improve your prompt engineering skills.',
       enhanced_prompt: parsed.enhanced_prompt || prompt,
       improvements: Array.isArray(parsed.improvements) ? parsed.improvements : [],
-      dimension_tips: {
-        context: parsed.dimension_tips?.context || defaultTips.context,
-        intent: parsed.dimension_tips?.intent || defaultTips.intent,
-        clarity: parsed.dimension_tips?.clarity || defaultTips.clarity,
-        specificity: parsed.dimension_tips?.specificity || defaultTips.specificity,
-      },
+      dimension_tips,
     };
 
     return res.status(200).json(result);

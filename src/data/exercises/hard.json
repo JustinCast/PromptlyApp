@@ -112,5 +112,41 @@
     "scenario": "You're the VP of Engineering at a Series C startup (200 engineers). Your CEO wants you to use AI to reduce development cycle time by 40% within 6 months. You need to write a prompt for an AI to help you create a realistic implementation plan that accounts for developer adoption resistance, measurement challenges, security/IP concerns, and integration with existing toolchain (GitHub, Jira, Slack, Datadog). The plan needs to convince both the CEO and skeptical senior engineers.",
     "rubricWeights": { "context": 1.5, "intent": 1.3, "clarity": 1.3, "specificity": 1.5 },
     "tags": ["enterprise", "strategy", "ai-adoption", "leadership"]
+  },
+  {
+    "id": "hard-13",
+    "difficulty": "hard",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You're leading the development of a distributed event-sourcing system with CQRS for a fintech platform processing 100K events/second. Using the Design-Plan-Implement framework, write a prompt that: (1) produces a thorough design spec exploring event schemas, consistency guarantees, and failure modes, (2) creates a step-by-step plan saved as a checkpoint that can be reverted to if implementation fails, and (3) guides incremental implementation with explicit review and steering points after each component. Remember: planning is expensive, implementation is cheap to retry.",
+    "rubricWeights": { "design": 1.5, "plan": 1.3, "implement": 1.2 },
+    "tags": ["dpi", "architecture", "event-sourcing", "distributed-systems"]
+  },
+  {
+    "id": "hard-14",
+    "difficulty": "hard",
+    "category": "enterprise",
+    "type": "scenario",
+    "scenario": "You're architecting a multi-tenant SaaS platform migration from monolith to microservices, serving 500 enterprise customers. Using the DPI approach, write a prompt that designs the decomposition strategy with the AI (exploring bounded contexts, data ownership, and communication patterns), creates a migration plan with rollback checkpoints committed to version control, and implements incrementally with the AI while reviewing each service extraction before moving to the next.",
+    "rubricWeights": { "design": 1.5, "plan": 1.5, "implement": 1.3 },
+    "tags": ["dpi", "enterprise", "microservices", "migration"]
+  },
+  {
+    "id": "hard-15",
+    "difficulty": "hard",
+    "category": "code-generation",
+    "type": "scenario",
+    "scenario": "You're collaborating with an AI agent to build a complex CI/CD pipeline with canary deployments, automated rollbacks, and multi-environment promotion. Write a prompt using the Active Partner framework that: sets comprehensive ground rules in an AGENTS.md style, explicitly grants permission to push back on risky deployment configurations, requires the AI to explain its interpretation of each pipeline stage before implementing, establishes a collaborative dialogue where you ask 'What do you think would work better?' and the AI proposes alternatives rather than silently complying. The AI should flag contradictions between your requirements (e.g., speed vs. safety).",
+    "rubricWeights": { "pushback": 1.5, "interpret": 1.3, "collaborate": 1.3, "groundrules": 1.5 },
+    "tags": ["ap", "devops", "ci-cd", "agentic"]
+  },
+  {
+    "id": "hard-16",
+    "difficulty": "hard",
+    "category": "enterprise",
+    "type": "scenario",
+    "scenario": "You're working with an AI to design the security architecture for a healthcare platform handling PHI data under HIPAA. Write a prompt using the Active Partner approach: define the AI's role as a security-conscious collaborator with explicit ground rules, grant it permission to refuse implementing anything that could violate compliance, require it to challenge your assumptions about encryption and access control, ask it to restate its understanding of HIPAA requirements before proposing solutions, and establish a dialogue pattern where both sides can say 'I disagree because...' with supporting reasoning.",
+    "rubricWeights": { "pushback": 1.5, "interpret": 1.5, "collaborate": 1.3, "groundrules": 1.5 },
+    "tags": ["ap", "security", "healthcare", "compliance", "agentic"]
   }
 ]

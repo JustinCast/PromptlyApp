@@ -13,7 +13,7 @@ import { ScoreDisplay } from '@/components/shared/ScoreDisplay';
 import { RadarChart } from '@/components/shared/RadarChart';
 import { ProgressBar } from '@/components/shared/ProgressBar';
 import { Confetti } from '@/components/shared/Confetti';
-import type { CICSScores, SetResult } from '@/types';
+import type { DimensionScores, SetResult } from '@/types';
 
 export function ResultsPage() {
   const navigate = useNavigate();
@@ -31,18 +31,19 @@ export function ResultsPage() {
     return state.setHistory[state.setHistory.length - 1];
   }, [state.setHistory]);
 
-  // Calculate CICS averages
-  const cicsAverages = useMemo<CICSScores>(() => {
-    if (!lastSet || lastSet.exerciseResults.length === 0) {
-      return { context: 0, intent: 0, clarity: 0, specificity: 0 };
-    }
+  // Calculate dimension averages dynamically
+  const dimensionAverages = useMemo<DimensionScores>(() => {
+    if (!lastSet || lastSet.exerciseResults.length === 0) return {};
     const results = lastSet.exerciseResults;
-    return {
-      context: Math.round(results.reduce((s, r) => s + r.scoring.scores.context, 0) / results.length * 10) / 10,
-      intent: Math.round(results.reduce((s, r) => s + r.scoring.scores.intent, 0) / results.length * 10) / 10,
-      clarity: Math.round(results.reduce((s, r) => s + r.scoring.scores.clarity, 0) / results.length * 10) / 10,
-      specificity: Math.round(results.reduce((s, r) => s + r.scoring.scores.specificity, 0) / results.length * 10) / 10,
-    };
+    // Gather all dimension keys from the first result
+    const keys = Object.keys(results[0].scoring.scores);
+    const avgs: DimensionScores = {};
+    for (const key of keys) {
+      avgs[key] = Math.round(
+        results.reduce((s, r) => s + (r.scoring.scores[key] || 0), 0) / results.length * 10
+      ) / 10;
+    }
+    return avgs;
   }, [lastSet]);
 
   // Check achievements on mount
@@ -169,7 +170,7 @@ export function ResultsPage() {
               transition={{ delay: 0.5 }}
               className="flex justify-center rounded-2xl border border-border bg-bg-card p-6"
             >
-              <RadarChart scores={cicsAverages} size={220} />
+              <RadarChart scores={dimensionAverages} size={220} />
             </motion.div>
 
             {/* Share buttons (above exercises so user sees them) */}
@@ -241,10 +242,10 @@ export function ResultsPage() {
                         </div>
                       )}
 
-                      {/* CICS dimension bars */}
+                      {/* Dimension bars */}
                       <div>
                         <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
-                          CICS Breakdown
+                          Score Breakdown
                         </h4>
                         <div className="grid grid-cols-2 gap-2">
                           {Object.entries(result.scoring.scores).map(([key, val]) => (

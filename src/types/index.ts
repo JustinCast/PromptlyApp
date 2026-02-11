@@ -39,12 +39,7 @@ export interface Exercise {
   correctOption?: 'A' | 'B'; // For comparison type
   constraint?: string; // For constraint type (e.g., "Under 50 words")
   wordLimit?: number; // For constraint type
-  rubricWeights: {
-    context: number;
-    intent: number;
-    clarity: number;
-    specificity: number;
-  };
+  rubricWeights: Record<string, number>;
   hints?: string[];
   tags: string[];
 }
@@ -55,23 +50,39 @@ export interface ExerciseSet {
   difficulty: Difficulty;
 }
 
-// ─── Scoring ───
-export interface CICSScores {
-  context: number;
-  intent: number;
-  clarity: number;
-  specificity: number;
+// ─── Frameworks ───
+export interface FrameworkDimension {
+  key: string;
+  label: string;
+  description: string;
+  tip: string;
 }
 
-export interface DimensionTips {
-  context: string;
-  intent: string;
-  clarity: string;
-  specificity: string;
+export interface Framework {
+  id: string;
+  name: string;
+  acronym: string;
+  description: string;
+  dimensions: FrameworkDimension[];
 }
+
+// ─── Scoring ───
+export type DimensionScores = Record<string, number>;
+export type DimensionTips = Record<string, string>;
+
+/** @deprecated Use DimensionScores instead */
+export type CICSScores = DimensionScores;
+
+// Default CICS dimension definitions (used when no framework or "none" is selected)
+export const CICS_DIMENSIONS: FrameworkDimension[] = [
+  { key: 'context', label: 'Context', description: 'Background information, relevant details, and the situation the AI needs to understand.', tip: 'Who are you? What\'s the situation? What has happened so far?' },
+  { key: 'intent', label: 'Intent', description: 'The clear goal or desired outcome of the prompt.', tip: 'What exactly do you want the AI to do? What\'s the end goal?' },
+  { key: 'clarity', label: 'Clarity', description: 'How well-structured and unambiguous the prompt is.', tip: 'Is your prompt free of jargon? Could it be misinterpreted?' },
+  { key: 'specificity', label: 'Specificity', description: 'Concrete details like format, length, constraints, and examples.', tip: 'What format? How long? Any constraints? Can you give an example?' },
+];
 
 export interface ScoringResult {
-  scores: CICSScores;
+  scores: DimensionScores;
   overall: number;
   feedback: string;
   enhanced_prompt: string;
@@ -146,20 +157,12 @@ export interface Achievement {
   isHidden: boolean;
 }
 
-// ─── Frameworks ───
-export interface FrameworkDimension {
-  key: string;
-  label: string;
-  description: string;
-  tip: string;
-}
-
-export interface Framework {
-  id: string;
-  name: string;
-  acronym: string;
-  description: string;
-  dimensions: FrameworkDimension[];
+/** Resolve dimensions for a framework, defaulting to CICS for "none" or empty */
+export function getFrameworkDimensions(framework: Framework | null | undefined): FrameworkDimension[] {
+  if (!framework || framework.id === 'none' || framework.dimensions.length === 0) {
+    return CICS_DIMENSIONS;
+  }
+  return framework.dimensions;
 }
 
 // ─── User Profile / Settings ───

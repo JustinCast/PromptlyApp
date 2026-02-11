@@ -5,9 +5,9 @@ import hardExercises from './hard.json';
 import dailyChallenges from '../daily.json';
 
 export const exercises: Exercise[] = [
-  ...(easyExercises as Exercise[]),
-  ...(mediumExercises as Exercise[]),
-  ...(hardExercises as Exercise[]),
+  ...(easyExercises as unknown as Exercise[]),
+  ...(mediumExercises as unknown as Exercise[]),
+  ...(hardExercises as unknown as Exercise[]),
 ];
 
 export const exerciseMap = new Map<string, Exercise>(

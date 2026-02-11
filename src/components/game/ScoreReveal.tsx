@@ -12,15 +12,18 @@ interface ScoreRevealProps {
   onNext: () => void;
 }
 
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 export function ScoreReveal({ result, xpEarned, isLastExercise, onNext }: ScoreRevealProps) {
   const [hoveredDimension, setHoveredDimension] = useState<string | null>(null);
 
-  const dimensions = [
-    { key: 'context', label: 'Context', value: result.scores.context },
-    { key: 'intent', label: 'Intent', value: result.scores.intent },
-    { key: 'clarity', label: 'Clarity', value: result.scores.clarity },
-    { key: 'specificity', label: 'Specificity', value: result.scores.specificity },
-  ];
+  const dimensions = Object.entries(result.scores).map(([key, value]) => ({
+    key,
+    label: capitalize(key),
+    value,
+  }));
 
   const tips = result.dimension_tips;
 
@@ -45,7 +48,7 @@ export function ScoreReveal({ result, xpEarned, isLastExercise, onNext }: ScoreR
             </motion.div>
           </div>
 
-          {/* CICS bars */}
+          {/* Dimension bars */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -102,7 +105,7 @@ export function ScoreReveal({ result, xpEarned, isLastExercise, onNext }: ScoreR
                   <span className="font-normal text-neutral-500">— How to improve</span>
                 </div>
                 <p className="text-sm leading-relaxed text-neutral-800">
-                  {tips[hoveredDimension as keyof typeof tips]}
+                  {tips[hoveredDimension] || `Try improving the ${hoveredDimension} dimension of your prompt.`}
                 </p>
               </div>
             </motion.div>

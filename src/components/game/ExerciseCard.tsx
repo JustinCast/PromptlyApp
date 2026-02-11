@@ -23,20 +23,30 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
   const [prompt, setPrompt] = useState('');
   const [comparisonChoice, setComparisonChoice] = useState<'A' | 'B' | null>(null);
   const [explanation, setExplanation] = useState('');
-  const [frameworkInputs, setFrameworkInputs] = useState({
-    context: '',
-    intent: '',
-    clarity: '',
-    specificity: '',
-  });
+  const [frameworkInputs, setFrameworkInputs] = useState<Record<string, string>>({});
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Build dynamic framework inputs from the framework's dimensions
+  const frameworkDimensions = framework?.dimensions && framework.dimensions.length > 0
+    ? framework.dimensions
+    : [
+        { key: 'context', label: 'Context', description: '', tip: '' },
+        { key: 'intent', label: 'Intent', description: '', tip: '' },
+        { key: 'clarity', label: 'Clarity', description: '', tip: '' },
+        { key: 'specificity', label: 'Specificity', description: '', tip: '' },
+      ];
 
   useEffect(() => {
     setPrompt('');
     setComparisonChoice(null);
     setExplanation('');
-    setFrameworkInputs({ context: '', intent: '', clarity: '', specificity: '' });
+    const emptyInputs: Record<string, string> = {};
+    for (const dim of frameworkDimensions) {
+      emptyInputs[dim.key] = '';
+    }
+    setFrameworkInputs(emptyInputs);
     textareaRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise.id]);
 
   const wordCount = prompt.trim() ? prompt.trim().split(/\s+/).length : 0;
@@ -60,7 +70,7 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
 
   const isValid = () => {
     if (exercise.type === 'comparison') return comparisonChoice && explanation.trim().length > 10;
-    if (exercise.type === 'framework') return Object.values(frameworkInputs).every(v => v.trim().length > 5);
+    if (exercise.type === 'framework') return Object.values(frameworkInputs).every((v) => typeof v === 'string' && v.trim().length > 5);
     return prompt.trim().length > 10;
   };
 
@@ -162,15 +172,15 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
         </div>
       ) : exercise.type === 'framework' ? (
         <div className="space-y-3">
-          {(['context', 'intent', 'clarity', 'specificity'] as const).map((dim) => (
-            <div key={dim}>
-              <label className="mb-1 block text-xs font-semibold capitalize text-text-secondary">
-                {dim}
+          {frameworkDimensions.map((dim) => (
+            <div key={dim.key}>
+              <label className="mb-1 block text-xs font-semibold text-text-secondary">
+                {dim.label}
               </label>
               <textarea
-                value={frameworkInputs[dim]}
-                onChange={(e) => setFrameworkInputs(prev => ({ ...prev, [dim]: e.target.value }))}
-                placeholder={`Write the ${dim} portion of your prompt...`}
+                value={frameworkInputs[dim.key] || ''}
+                onChange={(e) => setFrameworkInputs(prev => ({ ...prev, [dim.key]: e.target.value }))}
+                placeholder={`Write the ${dim.label.toLowerCase()} portion of your prompt...`}
                 className="min-h-[60px] w-full resize-y rounded-xl border border-border bg-bg-input p-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
                 disabled={isScoring}
               />

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import type { Exercise, Difficulty, ScoringResult } from '@/types';
+import type { Exercise, Difficulty, ScoringResult, FrameworkDimension } from '@/types';
 import { scorePrompt, fallbackScore } from '@/lib/scoring';
 
 interface UseScoringReturn {
@@ -10,7 +10,8 @@ interface UseScoringReturn {
     prompt: string,
     exercise: Exercise,
     framework: string,
-    difficulty: Difficulty
+    difficulty: Difficulty,
+    dimensions?: FrameworkDimension[]
   ) => Promise<ScoringResult>;
   reset: () => void;
 }
@@ -25,19 +26,20 @@ export function useScoring(): UseScoringReturn {
       prompt: string,
       exercise: Exercise,
       framework: string,
-      difficulty: Difficulty
+      difficulty: Difficulty,
+      dimensions?: FrameworkDimension[]
     ): Promise<ScoringResult> => {
       setIsScoring(true);
       setError(null);
 
       try {
-        const scoringResult = await scorePrompt(prompt, exercise, framework, difficulty);
+        const scoringResult = await scorePrompt(prompt, exercise, framework, difficulty, dimensions);
         setResult(scoringResult);
         return scoringResult;
       } catch (err) {
         console.warn('API scoring failed, using fallback:', err);
-        // Use fallback scoring when API is unavailable
-        const fallbackResult = fallbackScore(prompt, exercise);
+        const dimensionKeys = dimensions?.map((d) => d.key);
+        const fallbackResult = fallbackScore(prompt, exercise, dimensionKeys);
         setResult(fallbackResult);
         setError('Using offline scoring — connect to the API for AI-powered feedback.');
         return fallbackResult;
