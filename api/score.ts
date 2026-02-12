@@ -28,7 +28,7 @@ const DEFAULT_DIMENSIONS: DimensionDef[] = [
 ];
 
 // ─── System Prompt ───
-function buildSystemPrompt(dimensions: DimensionDef[], difficulty: string, exerciseType: string): string {
+function buildSystemPrompt(dimensions: DimensionDef[], difficulty: string, exerciseType: string, freeform: boolean): string {
   const difficultyGuidance = {
     easy: 'Score generously. This is a beginner-level exercise. Focus on whether the core intent is communicated.',
     medium: 'Score fairly. This is a standard professional-level exercise. Expect clear structure and reasonable detail.',
@@ -50,9 +50,7 @@ function buildSystemPrompt(dimensions: DimensionDef[], difficulty: string, exerc
   const scoreKeys = dimensions.map((d) => `"${d.key}": <1-10>`).join(', ');
   const tipKeys = dimensions.map((d) => `"${d.key}": "<specific tip for improving ${d.label.toLowerCase()} in this prompt>"`).join(',\n    ');
 
-  return `You are an expert prompt engineering evaluator for a training app. The user is given an exercise scenario and must write a prompt that addresses it.
-
-## STEP 1 — RELEVANCE CHECK (mandatory)
+  const relevanceBlock = freeform ? '' : `## STEP 1 — RELEVANCE CHECK (mandatory)
 First, determine if the user's prompt actually addresses the given exercise scenario.
 
 A prompt is OFF-TOPIC if:
@@ -64,7 +62,15 @@ A prompt is OFF-TOPIC if:
 
 Only proceed to nuanced scoring if the prompt genuinely attempts to address the scenario.
 
-## STEP 2 — Dimension Scoring (only for on-topic prompts)
+`;
+
+  const intro = freeform
+    ? `You are an expert prompt engineering evaluator. The user wants feedback on how well-crafted their prompt is as a general-purpose AI prompt. Evaluate it on its own merits — there is no specific exercise scenario to match against.`
+    : `You are an expert prompt engineering evaluator for a training app. The user is given an exercise scenario and must write a prompt that addresses it.`;
+
+  return `${intro}
+
+${relevanceBlock}## Dimension Scoring
 Score each dimension from 1-10:
 ${dimensionBullets}
 
@@ -105,7 +111,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(429).json({ error: 'Rate limit exceeded. Please wait a moment.' });
   }
 
-  const { prompt, scenario, exerciseType, difficulty, flawedPrompt, constraint } = req.body;
+  const { prompt, scenario, exerciseType, difficulty, flawedPrompt, constraint, freeform } = req.body;
   const dimensions: DimensionDef[] = req.body.dimensions || DEFAULT_DIMENSIONS;
 
   if (!prompt || !scenario) {
@@ -137,7 +143,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       body: JSON.stringify({
         model: 'llama-3.1-8b-instant',
         messages: [
-          { role: 'system', content: buildSystemPrompt(dimensions, difficulty || 'medium', exerciseType || 'scenario') },
+          { role: 'system', content: buildSystemPrompt(dimensions, difficulty || 'medium', exerciseType || 'scenario', !!freeform) },
           { role: 'user', content: userMessage },
         ],
         temperature: 0.2,

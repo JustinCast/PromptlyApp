@@ -147,6 +147,7 @@ export async function scoreFreeformPrompt(prompt: string): Promise<ScoringResult
       exerciseType: 'scenario',
       framework: 'cics',
       difficulty: 'medium',
+      freeform: true,
       dimensions: CICS_DIMENSIONS.map(({ key, label, description }) => ({ key, label, description })),
     }),
   });
