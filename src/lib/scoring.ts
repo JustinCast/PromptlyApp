@@ -12,12 +12,11 @@ export function calculateXP(
   // No XP for very poor scores (off-topic, irrelevant, or lazy responses)
   if (score < 20) return 0;
 
-  // Reduced XP for low scores — only the score bonus, no base
-  if (score < 40) {
-    return Math.floor(score / 10);
-  }
-
-  const base = BASE_XP[difficulty];
+  // Smoothly ramp base XP from 0% at score 20 to 100% at score 60.
+  // This avoids the harsh cliff that existed at score 40 where XP would
+  // jump by 11+ points for a single score point increase.
+  const scaleFactor = Math.min(1, (score - 20) / 40);
+  const base = Math.round(BASE_XP[difficulty] * scaleFactor);
   const scoreBonus = Math.floor(score / 10);
   let xp = base + scoreBonus;
 
