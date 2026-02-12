@@ -50,20 +50,35 @@ function buildSystemPrompt(dimensions: DimensionDef[], difficulty: string, exerc
   const scoreKeys = dimensions.map((d) => `"${d.key}": <1-10>`).join(', ');
   const tipKeys = dimensions.map((d) => `"${d.key}": "<specific tip for improving ${d.label.toLowerCase()} in this prompt>"`).join(',\n    ');
 
-  return `You are an expert prompt engineering evaluator. Score the user's prompt on the following dimensions, each from 1-10:
+  return `You are an expert prompt engineering evaluator for a training app. The user is given an exercise scenario and must write a prompt that addresses it.
 
+## STEP 1 — RELEVANCE CHECK (mandatory)
+First, determine if the user's prompt actually addresses the given exercise scenario.
+
+A prompt is OFF-TOPIC if:
+- It talks about a different subject than the scenario requires
+- It ignores the scenario and writes about something else entirely
+- It is a generic prompt that could apply to anything and does not reference the specific task
+
+**If the prompt is OFF-TOPIC: set EVERY dimension score to 1. Set overall to 5. In feedback, state clearly that the prompt does not address the exercise scenario. Do NOT reward clarity, intent, or any other dimension for an off-topic prompt. A well-written prompt about the wrong topic is still a bad answer.**
+
+Only proceed to nuanced scoring if the prompt genuinely attempts to address the scenario.
+
+## STEP 2 — Dimension Scoring (only for on-topic prompts)
+Score each dimension from 1-10:
 ${dimensionBullets}
 
 ${difficultyGuidance}
 
 ${typeGuidance}
 
-Also provide:
+## Output
+Provide:
 1. An overall score (0-100) based on weighted average of dimensions
-2. Brief 1-2 sentence feedback highlighting strengths and areas for improvement
-3. An enhanced version of the prompt that addresses any weaknesses
+2. Brief 1-2 sentence feedback. If off-topic, say so explicitly.
+3. An enhanced version of the prompt that is relevant to the scenario and addresses weaknesses
 4. A list of specific improvements made
-5. For EACH dimension, a short concrete tip showing how the user could improve that specific dimension. Reference the user's actual prompt and give actionable suggestions.
+5. For EACH dimension, a short concrete tip to improve that dimension. Reference the user's actual prompt.
 
 Respond ONLY with valid JSON in this exact format:
 {
@@ -149,7 +164,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Extract scores dynamically based on requested dimensions
     const scores: Record<string, number> = {};
     for (const dim of dimensions) {
-      scores[dim.key] = Math.min(10, Math.max(1, parsed.scores?.[dim.key] || 5));
+      scores[dim.key] = Math.min(10, Math.max(1, parsed.scores?.[dim.key] || 1));
     }
 
     // Calculate overall from dimensions (don't trust LLM's overall)

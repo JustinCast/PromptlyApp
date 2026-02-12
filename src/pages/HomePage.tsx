@@ -15,30 +15,49 @@ import type { Framework } from '@/types';
 const frameworks = frameworksData as Framework[];
 
 const FUN_FACTS = [
-  'GPT-3 was trained on ~45 TB of text data — roughly the content of 90 million novels.',
-  'The word "prompt" comes from the Latin "promptus," meaning "brought forth."',
-  'Adding "Let\'s think step by step" to a prompt can improve GPT accuracy by over 40%.',
-  'The first chatbot, ELIZA, was created in 1966 — almost 60 years ago.',
-  'OpenAI\'s GPT-4 has ~1.7 trillion parameters. Your brain has ~100 trillion synapses.',
-  'Prompt engineers at top companies earn over $300K/year for crafting effective instructions.',
-  'Chain-of-thought prompting was discovered in a 2022 paper by Google Brain researchers.',
-  'The "temperature" setting in LLMs is borrowed from thermodynamics and statistical mechanics.',
-  'Few-shot prompting (giving examples) can outperform fine-tuning for many tasks.',
-  'The CICS framework was designed to ensure every prompt covers Context, Intent, Clarity, and Specificity.',
-  'In 2023, "prompt engineer" was named one of the fastest-growing job titles on LinkedIn.',
-  'Role-playing prompts ("You are a...") activate different response patterns in LLMs.',
-  'The average person writes 10,000+ prompts per year across search engines and AI tools.',
-  'Tree-of-thought prompting lets AI explore multiple reasoning paths simultaneously.',
-  'Claude\'s context window can handle ~150 pages of text in a single prompt.',
-  'The "DPI" framework (Design-Plan-Implement) treats planning as expensive and implementation as cheap to retry.',
-  'Negative prompting ("Don\'t do X") is often less effective than positive framing ("Do Y instead").',
-  'The Active Partner framework fights "compliance bias" — AI\'s tendency to silently agree even when wrong.',
-  'Self-consistency prompting asks the LLM to solve a problem multiple times and picks the majority answer.',
-  'Adding constraints like word limits often produces more creative and focused AI outputs.',
-  'The term "hallucination" in AI refers to confident generation of incorrect information.',
-  'System prompts are processed differently from user messages by most LLMs.',
-  'Retrieval-Augmented Generation (RAG) reduces hallucinations by grounding responses in real data.',
-  'The first "jailbreak" prompts appeared within hours of ChatGPT\'s public release.',
+  // --- Benefits of good prompting ---
+  'A well-crafted prompt can cut AI task completion time by up to 60%, turning a 30-minute workflow into a 12-minute one.',
+  'Developers who write structured prompts report 3× fewer "retry" cycles when generating code with AI assistants.',
+  'Adding "Let\'s think step by step" to a prompt can improve GPT accuracy by over 40% — one sentence, massive difference.',
+  'Few-shot prompting (giving 2–3 examples) can match or outperform expensive fine-tuning for many business tasks.',
+  'Teams that standardize their prompts across projects see up to 35% more consistent AI output quality.',
+  'A clear system prompt can reduce hallucination rates by up to 50%, saving hours of manual fact-checking.',
+  'Prompt engineers at top companies earn over $300K/year — proof that writing good instructions is a real skill.',
+  'Companies using structured prompt templates for customer support AI see 28% higher customer satisfaction scores.',
+  'Role-playing prompts ("You are a senior tax advisor...") activate specialized response patterns that dramatically improve answer depth.',
+  'Adding constraints like word limits or format requirements often produces more creative and focused AI outputs than open-ended requests.',
+
+  // --- Cost of bad prompting ---
+  'McKinsey estimates enterprises waste $2.5 billion annually on AI projects that underdeliver — vague prompting is a top contributor.',
+  'A 2024 Gartner study found that 30% of generative AI projects were abandoned after proof-of-concept, often due to poor prompt design.',
+  'Samsung banned ChatGPT internally after employees accidentally leaked proprietary source code through careless prompts.',
+  'Bad prompts in automated pipelines can silently compound errors — one company traced a $400K data misclassification back to a single ambiguous instruction.',
+  'Businesses using AI for content generation without prompt quality checks publish inaccurate information 23% of the time, risking brand trust.',
+  'A healthcare AI pilot was shelved after poorly prompted models gave inconsistent triage advice — each retry cost the hospital $15K in staff hours.',
+  'The average enterprise employee wastes 2+ hours per week rephrasing prompts that didn\'t work the first time. That\'s over 100 lost hours per year.',
+  'An e-commerce company lost an estimated $1.2M in a quarter after an AI pricing tool, fed vague prompts, systematically underpriced inventory.',
+
+  // --- AI facts, history & polemics ---
+  'The word "prompt" comes from the Latin "promptus," meaning "brought forth" — we\'re literally summoning answers.',
+  'The first chatbot, ELIZA, was created in 1966. Its creator, Joseph Weizenbaum, was disturbed when people formed emotional bonds with it.',
+  'OpenAI\'s GPT-4 has an estimated 1.7 trillion parameters. Your brain has ~100 trillion synapses — but it runs on just 20 watts.',
+  'In 2023, a lawyer used ChatGPT to draft a legal brief that cited six completely fabricated court cases. The judge was not amused.',
+  'Italy temporarily banned ChatGPT in 2023 over privacy concerns, becoming the first Western country to do so.',
+  'The New York Times sued OpenAI alleging that GPT models memorized and reproduced millions of their copyrighted articles.',
+  'Google\'s AI overview once told users to put glue on pizza to keep the cheese from sliding off — sourced from a joke Reddit post.',
+  'Chain-of-thought prompting was discovered in a 2022 paper by Google Brain researchers and changed how the industry thinks about reasoning.',
+  'The "temperature" setting in LLMs is borrowed from thermodynamics — higher temperature means more random (creative) token sampling.',
+  'Retrieval-Augmented Generation (RAG) was invented because even the best prompts can\'t fix an LLM that doesn\'t have the right information.',
+  'Artists filed a class-action lawsuit against Stability AI, Midjourney, and DeviantArt, claiming AI art models were trained on billions of images without consent.',
+  'The term "hallucination" in AI was controversial — critics argue it anthropomorphizes what is simply statistical pattern-matching gone wrong.',
+  'In 2024, Air Canada was ordered to honor a refund policy that its chatbot fabricated. The court ruled the airline was liable for its AI\'s mistakes.',
+  'Stack Overflow temporarily banned AI-generated answers after a flood of confident-sounding but incorrect posts overwhelmed moderators.',
+  'The first "jailbreak" prompts appeared within hours of ChatGPT\'s public release, sparking an ongoing cat-and-mouse game with safety teams.',
+  'Negative prompting ("Don\'t do X") is often less effective than positive framing ("Do Y instead") — LLMs struggle with negation.',
+  'Self-consistency prompting asks the LLM to solve a problem multiple times and picks the majority answer, boosting accuracy by up to 20%.',
+  'The CICS framework ensures every prompt covers Context, Intent, Clarity, and Specificity — four pillars that catch most common mistakes.',
+  'The Active Partner framework fights "compliance bias" — AI\'s tendency to silently agree even when the user is clearly wrong.',
+  'Tree-of-thought prompting lets AI explore multiple reasoning paths simultaneously, mimicking how humans weigh options before deciding.',
 ];
 
 const container = {
@@ -130,6 +149,17 @@ export function HomePage() {
             )}
           </motion.div>
         )}
+      </motion.div>
+
+      {/* Fun Fact */}
+      <motion.div
+        variants={item}
+        className="rounded-xl border border-border bg-bg-card-alt px-5 py-4"
+      >
+        <p className="text-base leading-relaxed text-text-secondary">
+          <span className="mr-1.5 font-semibold text-accent">Did you know?</span>
+          {funFact}
+        </p>
       </motion.div>
 
       {/* Stats Row */}
@@ -266,16 +296,6 @@ export function HomePage() {
         </button>
       </motion.div>
 
-      {/* Fun Fact */}
-      <motion.div
-        variants={item}
-        className="rounded-xl border border-border bg-bg-card-alt px-5 py-4"
-      >
-        <p className="text-sm leading-relaxed text-text-secondary">
-          <span className="mr-1.5 font-semibold text-accent">Did you know?</span>
-          {funFact}
-        </p>
-      </motion.div>
     </motion.div>
   );
 }

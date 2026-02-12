@@ -37,8 +37,11 @@ export function RadarChart({ scores, labels, size = 200, animated = true }: Rada
     }));
   })();
 
-  const cx = size / 2;
-  const cy = size / 2;
+  // Add padding so labels fit inside the SVG bounds
+  const padding = 45;
+  const viewSize = size + padding * 2;
+  const cx = viewSize / 2;
+  const cy = viewSize / 2;
   const maxRadius = size * 0.38;
 
   // Grid rings
@@ -60,7 +63,7 @@ export function RadarChart({ scores, labels, size = 200, animated = true }: Rada
   });
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="overflow-visible">
+    <svg width={viewSize} height={viewSize} viewBox={`0 0 ${viewSize} ${viewSize}`}>
       {/* Grid rings */}
       {rings.map((ring, i) => {
         const r = ring * maxRadius;

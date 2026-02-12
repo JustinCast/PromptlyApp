@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { ScoringResult } from '@/types';
+import type { Exercise, ScoringResult } from '@/types';
 import { ScoreDisplay } from '@/components/shared/ScoreDisplay';
 import { ProgressBar } from '@/components/shared/ProgressBar';
 import { getScoreColorClass } from '@/lib/scoring';
 
 interface ScoreRevealProps {
   result: ScoringResult;
+  exercise: Exercise;
+  userPrompt: string;
   xpEarned: number;
   isLastExercise: boolean;
   onNext: () => void;
@@ -16,7 +18,7 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function ScoreReveal({ result, xpEarned, isLastExercise, onNext }: ScoreRevealProps) {
+export function ScoreReveal({ result, exercise, userPrompt, xpEarned, isLastExercise, onNext }: ScoreRevealProps) {
   const [hoveredDimension, setHoveredDimension] = useState<string | null>(null);
 
   const dimensions = Object.entries(result.scores).map(([key, value]) => ({
@@ -33,6 +35,41 @@ export function ScoreReveal({ result, xpEarned, isLastExercise, onNext }: ScoreR
       animate={{ opacity: 1, y: 0 }}
       className="space-y-4"
     >
+      {/* Exercise scenario */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.1 }}
+        className="rounded-xl border border-border bg-bg-card p-4"
+      >
+        <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
+          Exercise
+        </h3>
+        <p className="text-sm leading-relaxed text-text-secondary">
+          {exercise.scenario}
+        </p>
+        {exercise.constraint && (
+          <span className="mt-2 inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
+            {exercise.constraint}
+          </span>
+        )}
+      </motion.div>
+
+      {/* User's prompt */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.2 }}
+        className="rounded-xl border border-border bg-bg-card p-4"
+      >
+        <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
+          Your Prompt
+        </h3>
+        <p className="whitespace-pre-wrap font-mono text-sm leading-relaxed text-text-secondary">
+          {userPrompt}
+        </p>
+      </motion.div>
+
       {/* Score + CICS bars */}
       <div className="rounded-xl border border-border bg-bg-card p-4">
         <div className="flex items-center justify-between">

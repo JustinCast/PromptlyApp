@@ -9,6 +9,14 @@ export function calculateXP(
   timeSpentSeconds?: number,
   parTimeSeconds?: number
 ): number {
+  // No XP for very poor scores (off-topic, irrelevant, or lazy responses)
+  if (score < 20) return 0;
+
+  // Reduced XP for low scores — only the score bonus, no base
+  if (score < 40) {
+    return Math.floor(score / 10);
+  }
+
   const base = BASE_XP[difficulty];
   const scoreBonus = Math.floor(score / 10);
   let xp = base + scoreBonus;

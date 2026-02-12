@@ -142,9 +142,9 @@ export function ScorePage() {
             <div className="rounded-2xl border border-border bg-bg-card p-5">
               <div className="flex items-start justify-between gap-6">
                 {/* Overall score + radar */}
-                <div className="flex flex-col items-center gap-3">
+                <div className="flex shrink-0 flex-col items-center gap-3">
                   <ScoreDisplay score={result.overall} size="xl" animated />
-                  <RadarChart scores={result.scores} size={140} />
+                  <RadarChart scores={result.scores} size={120} />
                 </div>
 
                 {/* CICS bars */}

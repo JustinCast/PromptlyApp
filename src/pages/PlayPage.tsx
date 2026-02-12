@@ -28,6 +28,7 @@ export function PlayPage() {
 
   const [phase, setPhase] = useState<Phase>('exercise');
   const [currentResult, setCurrentResult] = useState<ScoringResult | null>(null);
+  const [currentPrompt, setCurrentPrompt] = useState('');
   const [currentXP, setCurrentXP] = useState(0);
   const [exerciseStartTime, setExerciseStartTime] = useState(Date.now());
 
@@ -58,6 +59,7 @@ export function PlayPage() {
     if (!currentExercise || !currentSet) return;
 
     setPhase('scoring');
+    setCurrentPrompt(prompt);
 
     try {
       // If the exercise's rubricWeights keys indicate a specific framework
@@ -118,6 +120,7 @@ export function PlayPage() {
       dispatch({ type: 'ADVANCE_EXERCISE' });
       setPhase('exercise');
       setCurrentResult(null);
+      setCurrentPrompt('');
       setExerciseStartTime(Date.now());
     }
   }, [currentSet, dispatch, navigate, updateStreak]);
@@ -184,6 +187,8 @@ export function PlayPage() {
           <ScoreReveal
             key={`reveal-${currentExercise.id}`}
             result={currentResult}
+            exercise={currentExercise}
+            userPrompt={currentPrompt}
             xpEarned={currentXP}
             isLastExercise={currentSet.currentIndex >= totalExercises - 1}
             onNext={handleNext}
