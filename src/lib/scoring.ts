@@ -143,7 +143,6 @@ export async function scoreFreeformPrompt(prompt: string): Promise<ScoringResult
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       prompt,
-      scenario: 'Evaluate this prompt as a general-purpose AI prompt. The user wants to know how well-crafted it is.',
       exerciseType: 'scenario',
       framework: 'cics',
       difficulty: 'medium',

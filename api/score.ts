@@ -35,13 +35,15 @@ function buildSystemPrompt(dimensions: DimensionDef[], difficulty: string, exerc
     hard: 'Score strictly. This is an expert-level exercise. Expect comprehensive detail in every dimension. Penalize vague or incomplete prompts.',
   }[difficulty] || 'Score fairly.';
 
-  const typeGuidance = {
-    scenario: 'The user wrote a prompt from scratch for the given scenario.',
-    debug: 'The user was given a flawed prompt and asked to rewrite it. Evaluate how much they improved it.',
-    constraint: 'The user had to write within specific constraints. Consider how well they worked within those limits.',
-    comparison: 'The user chose between two prompts and explained why. Evaluate their reasoning.',
-    framework: 'The user filled in each dimension separately. Evaluate each dimension and the overall coherence.',
-  }[exerciseType] || 'Evaluate the prompt quality.';
+  const typeGuidance = freeform
+    ? 'The user submitted a standalone prompt for general feedback. Evaluate its quality as a general-purpose AI prompt.'
+    : ({
+        scenario: 'The user wrote a prompt from scratch for the given scenario.',
+        debug: 'The user was given a flawed prompt and asked to rewrite it. Evaluate how much they improved it.',
+        constraint: 'The user had to write within specific constraints. Consider how well they worked within those limits.',
+        comparison: 'The user chose between two prompts and explained why. Evaluate their reasoning.',
+        framework: 'The user filled in each dimension separately. Evaluate each dimension and the overall coherence.',
+      }[exerciseType] || 'Evaluate the prompt quality.');
 
   const dimensionBullets = dimensions.map(
     (d) => `- **${d.label}** (1-10): ${d.description}`
@@ -81,8 +83,8 @@ ${typeGuidance}
 ## Output
 Provide:
 1. An overall score (0-100) based on weighted average of dimensions
-2. Brief 1-2 sentence feedback. If off-topic, say so explicitly.
-3. An enhanced version of the prompt that is relevant to the scenario and addresses weaknesses
+2. Brief 1-2 sentence feedback.${freeform ? '' : ' If off-topic, say so explicitly.'}
+3. An enhanced version of the prompt that ${freeform ? 'addresses weaknesses and improves overall quality' : 'is relevant to the scenario and addresses weaknesses'}
 4. A list of specific improvements made
 5. For EACH dimension, a short concrete tip to improve that dimension. Reference the user's actual prompt.
 
@@ -114,8 +116,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { prompt, scenario, exerciseType, difficulty, flawedPrompt, constraint, freeform } = req.body;
   const dimensions: DimensionDef[] = req.body.dimensions || DEFAULT_DIMENSIONS;
 
-  if (!prompt || !scenario) {
-    return res.status(400).json({ error: 'Missing required fields: prompt, scenario' });
+  if (!prompt) {
+    return res.status(400).json({ error: 'Missing required field: prompt' });
+  }
+  if (!freeform && !scenario) {
+    return res.status(400).json({ error: 'Missing required field: scenario (required when not freeform)' });
   }
 
   const apiKey = process.env.GROQ_API_KEY;
@@ -123,15 +128,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: 'GROQ_API_KEY not configured' });
   }
 
-  // Build user message
-  let userMessage = `**Scenario:** ${scenario}\n\n`;
-  if (flawedPrompt) {
-    userMessage += `**Original flawed prompt:** ${flawedPrompt}\n\n`;
+  // Build user message — exclude scenario and exercise-specific fields when freeform
+  let userMessage: string;
+  if (freeform) {
+    userMessage = `**User's prompt:**\n${prompt}`;
+  } else {
+    userMessage = `**Scenario:** ${scenario}\n\n`;
+    if (flawedPrompt) {
+      userMessage += `**Original flawed prompt:** ${flawedPrompt}\n\n`;
+    }
+    if (constraint) {
+      userMessage += `**Constraint:** ${constraint}\n\n`;
+    }
+    userMessage += `**User's prompt:**\n${prompt}`;
   }
-  if (constraint) {
-    userMessage += `**Constraint:** ${constraint}\n\n`;
-  }
-  userMessage += `**User's prompt:**\n${prompt}`;
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -170,7 +180,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Extract scores dynamically based on requested dimensions
     const scores: Record<string, number> = {};
     for (const dim of dimensions) {
-      scores[dim.key] = Math.min(10, Math.max(1, parsed.scores?.[dim.key] || 1));
+      const raw = parsed.scores?.[dim.key];
+      if (raw == null) {
+        console.warn(`LLM response missing score for dimension "${dim.key}", defaulting to 5`);
+      }
+      scores[dim.key] = Math.min(10, Math.max(1, raw || 5));
     }
 
     // Calculate overall from dimensions (don't trust LLM's overall)

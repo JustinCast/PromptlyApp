@@ -14,14 +14,39 @@ function apiDevPlugin(): Plugin {
       env = loadEnv(config.mode, config.root, '')
     },
     configureServer(server) {
-      server.middlewares.use(async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+      // Middleware 1: Parse JSON body for /api/ POST requests.
+      // This is synchronous connect middleware — it reads the full stream
+      // and only calls next() after parsing is complete, which prevents
+      // Vite 7's pipeline from consuming the body before we read it.
+      server.middlewares.use((req: IncomingMessage, _res: ServerResponse, next: () => void) => {
+        if (!req.url?.startsWith('/api/') || req.method !== 'POST') return next()
+
+        const chunks: Buffer[] = []
+        req.on('data', (chunk: Buffer) => { chunks.push(chunk) })
+        req.on('end', () => {
+          const raw = Buffer.concat(chunks).toString()
+          try {
+            ;(req as IncomingMessage & { body: unknown }).body = JSON.parse(raw)
+          } catch {
+            ;(req as IncomingMessage & { body: unknown }).body = {}
+          }
+          next()
+        })
+      })
+
+      // Middleware 2: Route handler — body is already parsed on req.body.
+      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
         if (!req.url?.startsWith('/api/')) return next()
 
-        // Parse JSON body for POST requests
-        const body = await parseBody(req)
+        const body = ((req as IncomingMessage & { body?: Record<string, unknown> }).body) || {}
 
         if (req.url === '/api/score' && req.method === 'POST') {
-          return handleScore(body, env, res)
+          handleScore(body, env, res).catch((err: unknown) => {
+            console.error('Score handler error:', err)
+            res.writeHead(500, { 'Content-Type': 'application/json' })
+            res.end(JSON.stringify({ error: 'Internal scoring error' }))
+          })
+          return
         }
 
         if (req.url?.startsWith('/api/og')) {
@@ -35,19 +60,6 @@ function apiDevPlugin(): Plugin {
   }
 }
 
-// ─── Body parser helper ───
-function parseBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve) => {
-    if (req.method !== 'POST') return resolve({})
-    let data = ''
-    req.on('data', (chunk: Buffer) => { data += chunk.toString() })
-    req.on('end', () => {
-      try { resolve(JSON.parse(data)) }
-      catch { resolve({}) }
-    })
-  })
-}
-
 // ─── Default CICS dimensions (used when none provided) ───
 interface DimensionDef { key: string; label: string; description: string }
 const DEFAULT_DIMENSIONS: DimensionDef[] = [
@@ -58,20 +70,22 @@ const DEFAULT_DIMENSIONS: DimensionDef[] = [
 ]
 
 // ─── /api/score handler ───
-function buildSystemPrompt(dimensions: DimensionDef[], difficulty: string, exerciseType: string): string {
+function buildSystemPrompt(dimensions: DimensionDef[], difficulty: string, exerciseType: string, freeform: boolean): string {
   const difficultyGuidance: Record<string, string> = {
     easy: 'Score generously. This is a beginner-level exercise. Focus on whether the core intent is communicated.',
     medium: 'Score fairly. This is a standard professional-level exercise. Expect clear structure and reasonable detail.',
     hard: 'Score strictly. This is an expert-level exercise. Expect comprehensive detail in every dimension. Penalize vague or incomplete prompts.',
   }
 
-  const typeGuidance: Record<string, string> = {
-    scenario: 'The user wrote a prompt from scratch for the given scenario.',
-    debug: 'The user was given a flawed prompt and asked to rewrite it. Evaluate how much they improved it.',
-    constraint: 'The user had to write within specific constraints. Consider how well they worked within those limits.',
-    comparison: 'The user chose between two prompts and explained why. Evaluate their reasoning.',
-    framework: 'The user filled in each dimension separately. Evaluate each dimension and the overall coherence.',
-  }
+  const typeGuidance = freeform
+    ? 'The user submitted a standalone prompt for general feedback. Evaluate its quality as a general-purpose AI prompt.'
+    : ({
+        scenario: 'The user wrote a prompt from scratch for the given scenario.',
+        debug: 'The user was given a flawed prompt and asked to rewrite it. Evaluate how much they improved it.',
+        constraint: 'The user had to write within specific constraints. Consider how well they worked within those limits.',
+        comparison: 'The user chose between two prompts and explained why. Evaluate their reasoning.',
+        framework: 'The user filled in each dimension separately. Evaluate each dimension and the overall coherence.',
+      }[exerciseType] || 'Evaluate the prompt quality.')
 
   const dimensionBullets = dimensions.map(
     (d) => `- **${d.label}** (1-10): ${d.description}`
@@ -80,20 +94,41 @@ function buildSystemPrompt(dimensions: DimensionDef[], difficulty: string, exerc
   const scoreKeys = dimensions.map((d) => `"${d.key}": <1-10>`).join(', ')
   const tipKeys = dimensions.map((d) => `"${d.key}": "<specific tip for improving ${d.label.toLowerCase()} in this prompt>"`).join(',\n    ')
 
-  return `You are an expert prompt engineering evaluator. Score the user's prompt on the following dimensions, each from 1-10:
+  const relevanceBlock = freeform ? '' : `## STEP 1 — RELEVANCE CHECK (mandatory)
+First, determine if the user's prompt actually addresses the given exercise scenario.
 
+A prompt is OFF-TOPIC if:
+- It talks about a different subject than the scenario requires
+- It ignores the scenario and writes about something else entirely
+- It is a generic prompt that could apply to anything and does not reference the specific task
+
+**If the prompt is OFF-TOPIC: set EVERY dimension score to 1. Set overall to 5. In feedback, state clearly that the prompt does not address the exercise scenario. Do NOT reward clarity, intent, or any other dimension for an off-topic prompt. A well-written prompt about the wrong topic is still a bad answer.**
+
+Only proceed to nuanced scoring if the prompt genuinely attempts to address the scenario.
+
+`
+
+  const intro = freeform
+    ? `You are an expert prompt engineering evaluator. The user wants feedback on how well-crafted their prompt is as a general-purpose AI prompt. Evaluate it on its own merits — there is no specific exercise scenario to match against.`
+    : `You are an expert prompt engineering evaluator for a training app. The user is given an exercise scenario and must write a prompt that addresses it.`
+
+  return `${intro}
+
+${relevanceBlock}## Dimension Scoring
+Score each dimension from 1-10:
 ${dimensionBullets}
 
 ${difficultyGuidance[difficulty] || 'Score fairly.'}
 
-${typeGuidance[exerciseType] || 'Evaluate the prompt quality.'}
+${typeGuidance}
 
-Also provide:
+## Output
+Provide:
 1. An overall score (0-100) based on weighted average of dimensions
-2. Brief 1-2 sentence feedback highlighting strengths and areas for improvement
-3. An enhanced version of the prompt that addresses any weaknesses
+2. Brief 1-2 sentence feedback.${freeform ? '' : ' If off-topic, say so explicitly.'}
+3. An enhanced version of the prompt that ${freeform ? 'addresses weaknesses and improves overall quality' : 'is relevant to the scenario and addresses weaknesses'}
 4. A list of specific improvements made
-5. For EACH dimension, a short concrete tip showing how the user could improve that specific dimension. Reference the user's actual prompt and give actionable suggestions.
+5. For EACH dimension, a short concrete tip to improve that dimension. Reference the user's actual prompt.
 
 Respond ONLY with valid JSON in this exact format:
 {
@@ -115,12 +150,16 @@ async function handleScore(
 ) {
   res.setHeader('Content-Type', 'application/json')
 
-  const { prompt, scenario, exerciseType, difficulty, flawedPrompt, constraint } = body as Record<string, string>
+  const { prompt, scenario, exerciseType, difficulty, flawedPrompt, constraint, freeform } = body as Record<string, string>
   const dimensions = (body.dimensions as DimensionDef[] | undefined) || DEFAULT_DIMENSIONS
 
-  if (!prompt || !scenario) {
+  if (!prompt) {
     res.writeHead(400)
-    return res.end(JSON.stringify({ error: 'Missing required fields: prompt, scenario' }))
+    return res.end(JSON.stringify({ error: 'Missing required field: prompt' }))
+  }
+  if (!freeform && !scenario) {
+    res.writeHead(400)
+    return res.end(JSON.stringify({ error: 'Missing required field: scenario (required when not freeform)' }))
   }
 
   const apiKey = env.GROQ_API_KEY
@@ -129,10 +168,15 @@ async function handleScore(
     return res.end(JSON.stringify({ error: 'GROQ_API_KEY not set in .env file' }))
   }
 
-  let userMessage = `**Scenario:** ${scenario}\n\n`
-  if (flawedPrompt) userMessage += `**Original flawed prompt:** ${flawedPrompt}\n\n`
-  if (constraint) userMessage += `**Constraint:** ${constraint}\n\n`
-  userMessage += `**User's prompt:**\n${prompt}`
+  let userMessage: string
+  if (freeform) {
+    userMessage = `**User's prompt:**\n${prompt}`
+  } else {
+    userMessage = `**Scenario:** ${scenario}\n\n`
+    if (flawedPrompt) userMessage += `**Original flawed prompt:** ${flawedPrompt}\n\n`
+    if (constraint) userMessage += `**Constraint:** ${constraint}\n\n`
+    userMessage += `**User's prompt:**\n${prompt}`
+  }
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -144,7 +188,7 @@ async function handleScore(
       body: JSON.stringify({
         model: 'llama-3.1-8b-instant',
         messages: [
-          { role: 'system', content: buildSystemPrompt(dimensions, difficulty || 'medium', exerciseType || 'scenario') },
+          { role: 'system', content: buildSystemPrompt(dimensions, difficulty || 'medium', exerciseType || 'scenario', !!freeform) },
           { role: 'user', content: userMessage },
         ],
         temperature: 0.2,
@@ -173,7 +217,11 @@ async function handleScore(
     // Extract scores dynamically based on requested dimensions
     const scores: Record<string, number> = {}
     for (const dim of dimensions) {
-      scores[dim.key] = Math.min(10, Math.max(1, parsed.scores?.[dim.key] || 5))
+      const raw = parsed.scores?.[dim.key]
+      if (raw == null) {
+        console.warn(`LLM response missing score for dimension "${dim.key}", defaulting to 5`)
+      }
+      scores[dim.key] = Math.min(10, Math.max(1, raw || 5))
     }
 
     // Calculate overall from dimensions (don't trust LLM's overall)
