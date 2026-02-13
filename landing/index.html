@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promptly — Stop Writing Bad Prompts</title>
+  <meta name="description" content="Promptly scores and enhances your AI prompts before they cost you. A Cursor extension powered by the CICS framework.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    :root {
+      --bg: #07070a;
+      --bg-card: #0e0e14;
+      --bg-card-alt: #13131b;
+      --text-primary: #f0f0f5;
+      --text-secondary: #9a9ab0;
+      --text-muted: #55556a;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.15);
+      --orange: #f59e0b;
+      --green: #22c55e;
+      --green-glow: rgba(34, 197, 94, 0.15);
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --max-w: 720px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ======== Typography ======== */
+    .headline {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(42px, 7.5vw, 100px);
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      color: var(--text-primary);
+    }
+    .headline-md {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(30px, 5vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+    .headline-sm {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(22px, 3.5vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+    .subline {
+      font-family: var(--font-body);
+      font-size: clamp(16px, 2vw, 22px);
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 56ch;
+    }
+    .label {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+    }
+    .body-text {
+      font-family: var(--font-body);
+      font-size: clamp(16px, 1.4vw, 19px);
+      line-height: 1.7;
+      color: var(--text-secondary);
+      max-width: 58ch;
+    }
+
+    /* ======== Layout ======== */
+    section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 24px;
+      position: relative;
+    }
+    .section-inner {
+      max-width: var(--max-w);
+      width: 100%;
+    }
+    .text-center { text-align: center; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+
+    /* ======== Animations ======== */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(44px);
+      transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .delay-1 { transition-delay: 0.12s; }
+    .delay-2 { transition-delay: 0.24s; }
+    .delay-3 { transition-delay: 0.36s; }
+    .delay-4 { transition-delay: 0.48s; }
+    .delay-5 { transition-delay: 0.6s; }
+    .delay-6 { transition-delay: 0.72s; }
+
+    .fade-slow {
+      opacity: 0;
+      transition: opacity 1.2s var(--ease);
+    }
+    .fade-slow.visible { opacity: 1; }
+
+    /* ======== Hero ======== */
+    .hero {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 35%, rgba(59,130,246,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse at 50% 50%, #0c0c14 0%, var(--bg) 70%);
+      min-height: 100vh;
+    }
+    .hero-stat-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 48px;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+    .hero-pill strong {
+      color: var(--red);
+      font-weight: 600;
+    }
+    .hero-pill.green strong { color: var(--green); }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .scroll-indicator .chevron {
+      width: 18px; height: 18px;
+      border-right: 2px solid var(--text-muted);
+      border-bottom: 2px solid var(--text-muted);
+      transform: rotate(45deg);
+      animation: bounceDown 2.2s infinite;
+    }
+    @keyframes bounceDown {
+      0%, 20%, 50%, 80%, 100% { transform: rotate(45deg) translateY(0); }
+      40% { transform: rotate(45deg) translateY(7px); }
+      60% { transform: rotate(45deg) translateY(3px); }
+    }
+
+    /* ======== Chat Mockup ======== */
+    .chat-mockup {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-top: 40px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.9;
+      position: relative;
+      overflow: hidden;
+    }
+    .chat-mockup::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 16px;
+      box-shadow: inset 0 0 50px var(--red-glow);
+      pointer-events: none;
+    }
+    .chat-mockup .dots {
+      display: flex; gap: 7px; margin-bottom: 18px;
+    }
+    .chat-mockup .dots span {
+      width: 11px; height: 11px; border-radius: 50%; background: #2a2a35;
+    }
+    .chat-mockup .dots span:first-child { background: #ef4444; }
+    .chat-mockup .dots span:nth-child(2) { background: #f59e0b; }
+    .chat-mockup .dots span:nth-child(3) { background: #22c55e; }
+    .chat-line { display: flex; gap: 12px; align-items: baseline; }
+    .chat-line + .chat-line { margin-top: 6px; }
+    .chat-role { color: var(--text-muted); min-width: 32px; font-size: 12px; }
+    .chat-role.user-role { color: var(--accent); }
+    .chat-msg { color: var(--text-secondary); }
+    .chat-msg .warning { color: var(--red); opacity: 0.8; }
+    .chat-warning-glow {
+      position: absolute; bottom: -1px; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+      opacity: 0.5;
+    }
+
+    /* ======== Metrics Grid ======== */
+    .metrics-section {
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 50%, rgba(239,68,68,0.04) 0%, transparent 70%);
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 48px;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      padding: 36px 32px;
+      position: relative;
+    }
+    .metric-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+    }
+    .metric-number {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(36px, 5vw, 56px);
+      line-height: 1;
+      margin-bottom: 8px;
+      letter-spacing: -0.03em;
+    }
+    .metric-number.red { color: var(--red); }
+    .metric-number.orange { color: var(--orange); }
+    .metric-number.accent { color: var(--accent); }
+    .metric-number.green { color: var(--green); }
+    .metric-desc {
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .metric-source {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .metric-source a {
+      color: var(--text-muted);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      transition: color 0.2s;
+    }
+    .metric-source a:hover { color: var(--text-secondary); }
+
+    /* ======== Token Cost ======== */
+    .token-section {
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 50%, rgba(59,130,246,0.04) 0%, transparent 70%);
+    }
+    .token-comparison {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+      align-items: stretch;
+      margin-top: 44px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .token-panel {
+      background: var(--bg-card);
+      padding: 32px 28px;
+    }
+    .token-panel-label {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 16px;
+    }
+    .token-panel-label.bad { color: var(--red); }
+    .token-panel-label.good { color: var(--green); }
+    .token-amount {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .token-amount.bad { color: var(--red); }
+    .token-amount.good { color: var(--green); }
+    .token-detail {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-top: 14px;
+    }
+    .token-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card-alt);
+      padding: 0 16px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--text-muted);
+    }
+
+    /* ======== Quote ======== */
+    .quote-section {
+      background:
+        radial-gradient(ellipse at 50% 50%, #0d0d18 0%, var(--bg) 70%);
+      min-height: 80vh;
+    }
+    .quote-text {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(26px, 4.5vw, 52px);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      font-style: italic;
+      max-width: 16ch;
+    }
+
+    /* ======== Reveal ======== */
+    .reveal-name {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(52px, 9vw, 130px);
+      line-height: 1;
+      letter-spacing: -0.045em;
+      color: var(--text-primary);
+      position: relative;
+      display: inline-block;
+    }
+    .reveal-name .glow {
+      position: absolute;
+      inset: -24px -48px;
+      background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 1.4s var(--ease);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .reveal-name.visible .glow { opacity: 1; }
+
+    /* ======== Score Panels ======== */
+    .score-demo-container {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      align-items: center;
+      width: 100%;
+      max-width: 580px;
+    }
+    .score-panel {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 28px 32px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .score-panel::after {
+      content: '';
+      position: absolute;
+      top: -1px; left: 20%; right: 20%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.3;
+    }
+    .score-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .score-panel-label {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .score-panel-label.before-label { color: var(--red); }
+    .score-panel-label.after-label { color: var(--green); }
+    .score-value {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 34px;
+    }
+    .score-value.score-low { color: var(--red); }
+    .score-value.score-high { color: var(--green); }
+    .prompt-display {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+    }
+    .prompt-prefix {
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .cics-bars { display: flex; flex-direction: column; gap: 12px; }
+    .cics-row { display: flex; align-items: center; gap: 12px; }
+    .cics-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      min-width: 85px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .cics-track {
+      flex: 1; height: 7px; background: rgba(255,255,255,0.04);
+      border-radius: 4px; overflow: hidden;
+    }
+    .cics-fill {
+      height: 100%; border-radius: 4px; width: 0%;
+      transition: width 1s var(--ease-out);
+    }
+    .cics-fill.red { background: var(--red); }
+    .cics-fill.orange { background: var(--orange); }
+    .cics-fill.green { background: var(--green); }
+    .cics-percent {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      min-width: 34px;
+      text-align: right;
+    }
+    .after-panel {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.9s var(--ease-out) 1s, transform 0.9s var(--ease-out) 1s;
+    }
+    .after-panel.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ======== Steps ======== */
+    .step { padding: 32px 0; }
+    .step + .step { border-top: 1px solid rgba(255,255,255,0.04); }
+    .step-number {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(36px, 4.5vw, 56px);
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    .step-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(19px, 2.2vw, 24px);
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .step-desc {
+      font-family: var(--font-body);
+      font-size: clamp(14px, 1.3vw, 16px);
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .step-footer {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ======== CTA ======== */
+    .cta-section {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 60%, rgba(59,130,246,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse at 50% 50%, #0d0d18 0%, var(--bg) 70%);
+    }
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 52px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.01em;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+      box-shadow: 0 0 0 0 var(--accent-glow);
+    }
+    .cta-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 48px var(--accent-glow);
+    }
+    .cta-button:active { transform: scale(0.97); }
+    .secondary-link {
+      display: inline-block;
+      margin-top: 20px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--accent);
+      text-decoration: none;
+      transition: opacity 0.3s var(--ease);
+    }
+    .secondary-link:hover { opacity: 0.7; }
+
+    /* ======== Frameworks Section ======== */
+    .frameworks-section {
+      min-height: auto;
+      padding: 120px 24px;
+      background:
+        radial-gradient(ellipse 70% 40% at 50% 10%, rgba(59,130,246,0.04) 0%, transparent 60%);
+    }
+    .framework-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 24px;
+      padding: 44px 40px;
+      margin-top: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .framework-card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 15%; right: 15%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(59,130,246,0.2), transparent);
+    }
+    .framework-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+    .framework-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(26px, 3.5vw, 40px);
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .framework-subtitle {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .framework-desc {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      max-width: 60ch;
+    }
+    .framework-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 32px;
+    }
+    .framework-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.02);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .framework-item-letter {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 28px;
+      line-height: 1;
+      min-width: 32px;
+      padding-top: 2px;
+    }
+    .framework-item-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .framework-item-desc {
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+    .framework-prompt-box {
+      margin-top: 28px;
+      padding: 18px 22px;
+      background: rgba(59,130,246,0.06);
+      border: 1px solid rgba(59,130,246,0.12);
+      border-radius: 12px;
+    }
+    .framework-prompt-label {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .framework-prompt-box code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      display: block;
+      white-space: pre-wrap;
+    }
+
+    /* DPI Phases */
+    .dpi-phases {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 32px;
+    }
+    .dpi-phase {
+      flex: 1;
+      padding: 24px 20px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 14px;
+    }
+    .dpi-phase-num {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 32px;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .dpi-phase-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .dpi-phase-desc {
+      font-family: var(--font-body);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+    .dpi-artifact {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--green);
+      margin-top: 14px;
+      padding: 6px 10px;
+      background: var(--green-glow);
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .dpi-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--text-muted);
+    }
+
+    /* AP Columns */
+    .ap-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .ap-column {
+      padding: 24px 22px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 14px;
+    }
+    .ap-column-header {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+    .ap-column-item {
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .ap-column-item:last-child { border-bottom: none; }
+
+    @media (max-width: 768px) {
+      .frameworks-section { padding: 80px 20px; }
+      .framework-card { padding: 28px 22px; }
+      .dpi-phases { flex-direction: column; gap: 12px; }
+      .dpi-arrow { transform: rotate(90deg); padding: 8px 0; }
+      .ap-columns { grid-template-columns: 1fr; }
+    }
+
+    /* ======== Footer ======== */
+    .page-footer {
+      text-align: center;
+      padding: 36px 24px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ======== Spacing ======== */
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-20 { margin-top: 20px; }
+    .mt-24 { margin-top: 24px; }
+    .mt-32 { margin-top: 32px; }
+    .mt-40 { margin-top: 40px; }
+    .mt-48 { margin-top: 48px; }
+    .mb-16 { margin-bottom: 16px; }
+    .mb-24 { margin-bottom: 24px; }
+
+    /* ======== Responsive ======== */
+    @media (max-width: 768px) {
+      section { padding: 60px 20px; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .token-comparison {
+        grid-template-columns: 1fr;
+      }
+      .token-divider {
+        padding: 12px 0;
+        font-size: 16px;
+      }
+      .score-panel { padding: 22px 20px; }
+      .cics-label { min-width: 65px; font-size: 10px; }
+      .chat-mockup { padding: 18px 20px; font-size: 13px; }
+      .prompt-display { font-size: 12px; padding: 12px 14px; }
+      .metric-card { padding: 28px 24px; }
+      .hero-stat-row { gap: 8px; }
+      .hero-pill { font-size: 11px; padding: 6px 14px; }
+    }
+    @media (max-width: 480px) {
+      .cics-row { gap: 8px; }
+      .cics-label { min-width: 55px; font-size: 9px; }
+      .cics-percent { font-size: 9px; min-width: 28px; }
+      .score-value { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====== HERO ====== -->
+  <section class="hero">
+    <div class="section-inner text-center" style="display:flex;flex-direction:column;align-items:center;">
+      <span class="label fade-up">The uncomfortable truth</span>
+      <h1 class="headline fade-up delay-1 mt-16">Your prompts are burning money.</h1>
+      <p class="subline fade-up delay-2 mt-32 mx-auto">$644 billion will be spent on generative AI this year. 42% of enterprises will see zero&nbsp;return. The difference isn't the model. It's what you type&nbsp;into&nbsp;it.</p>
+      <div class="hero-stat-row fade-up delay-3">
+        <span class="hero-pill"><strong>66%</strong> of devs fix AI output longer than writing it</span>
+        <span class="hero-pill"><strong>19%</strong> slower with AI on real codebases</span>
+        <span class="hero-pill green"><strong>10×</strong> cost gap: bad prompt vs good prompt</span>
+      </div>
+    </div>
+    <div class="scroll-indicator fade-up delay-5">
+      <span>Scroll</span>
+      <div class="chevron"></div>
+    </div>
+  </section>
+
+  <!-- ====== THE PROBLEM ====== -->
+  <section>
+    <div class="section-inner">
+      <span class="label fade-up">The problem</span>
+      <h2 class="headline-md fade-up delay-1 mt-16">AI is trained to say&nbsp;"Sure&nbsp;thing!" Not&nbsp;"That's&nbsp;a&nbsp;bad&nbsp;prompt."</h2>
+      <p class="body-text fade-up delay-2 mt-24">You ask something vague. AI doesn't push back — it guesses. Confidently. You don't realize it went sideways until you're three iterations deep, debugging output that never should have existed.</p>
+
+      <div class="chat-mockup fade-up delay-3 mt-40">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="chat-line">
+          <span class="chat-role user-role">You</span>
+          <span class="chat-msg">fix the bug</span>
+        </div>
+        <div class="chat-line">
+          <span class="chat-role">AI</span>
+          <span class="chat-msg">Sure thing! I've refactored the entire auth module... <span class="warning">✦</span></span>
+        </div>
+        <div class="chat-warning-glow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== THE NUMBERS ====== -->
+  <section class="metrics-section">
+    <div class="section-inner">
+      <span class="label fade-up">The cost — in numbers</span>
+      <h2 class="headline-md fade-up delay-1 mt-16">Bad prompts don't just waste time. They compound.</h2>
+
+      <div class="metrics-grid fade-up delay-2">
+        <div class="metric-card">
+          <div class="metric-number red">19%</div>
+          <div class="metric-desc">Experienced developers are <strong style="color:var(--text-primary)">slower</strong> with AI on their own codebases — yet believe they're 24% faster.</div>
+          <div class="metric-source"><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank">METR Study, July 2025</a></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-number red">66%</div>
+          <div class="metric-desc">of developers spend <strong style="color:var(--text-primary)">more time fixing</strong> AI-generated code than writing it from scratch.</div>
+          <div class="metric-source"><a href="https://stackoverflow.blog/2025/12/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/" target="_blank">Stack Overflow Survey, 2025</a></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-number orange">$18K</div>
+          <div class="metric-desc">per employee per year — the productivity gap between <strong style="color:var(--text-primary)">trained and untrained</strong> AI users.</div>
+          <div class="metric-source"><a href="https://www.protiviti.com/gl-en/press-release-ai-boosts-productivity" target="_blank">LSE + Protiviti, Oct 2025</a></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-number orange">42%</div>
+          <div class="metric-desc">of enterprises deployed AI with <strong style="color:var(--text-primary)">zero ROI</strong>. Another 29% call gains "modest" at best.</div>
+          <div class="metric-source"><a href="https://beam.ai/agentic-insights/why-42-of-ai-projects-show-zero-roi-(and-how-to-be-in-the-58-)" target="_blank">Beam AI / Constellation, 2025</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== TOKEN COST ====== -->
+  <section class="token-section">
+    <div class="section-inner">
+      <span class="label fade-up">Where your budget goes</span>
+      <h2 class="headline-md fade-up delay-1 mt-16">Same task. 10× the&nbsp;cost.</h2>
+      <p class="body-text fade-up delay-2 mt-24">A vague prompt stuffed with full files and long chat history burns 150K+ tokens. A focused prompt with structured context? 15K. At Claude Opus pricing, that's $5.40 wasted on every single interaction.</p>
+
+      <div class="token-comparison fade-up delay-3">
+        <div class="token-panel">
+          <div class="token-panel-label bad">❌ Vague prompt</div>
+          <div class="token-amount bad">$6.00</div>
+          <div class="metric-desc">per request</div>
+          <div class="token-detail">
+            Long chat + all files<br>
+            ~150K input + 50K output<br>
+            💸💸💸💸 100–200K tokens
+          </div>
+        </div>
+        <div class="token-divider">→</div>
+        <div class="token-panel">
+          <div class="token-panel-label good">✓ Focused prompt</div>
+          <div class="token-amount good">$0.60</div>
+          <div class="metric-desc">per request</div>
+          <div class="token-detail">
+            Fresh chat + AGENT.md<br>
+            ~15K input + 5K output<br>
+            ✨ 15–25K tokens
+          </div>
+        </div>
+      </div>
+
+      <p class="body-text fade-up mt-32 mx-auto" style="text-align:center;font-size:15px;">
+        50 sloppy prompts/day × 10 devs × 250 days = <strong style="color:var(--red);">$768,000/year</strong> in wasted API costs. On one model.
+      </p>
+    </div>
+  </section>
+
+  <!-- ====== QUOTE / TRANSITION ====== -->
+  <section class="quote-section">
+    <div class="section-inner text-center" style="display:flex;justify-content:center;">
+      <p class="quote-text fade-slow mx-auto">The gap isn't the&nbsp;AI. It's the quality of the&nbsp;conversation.</p>
+    </div>
+  </section>
+
+  <!-- ====== MEET PROMPTLY ====== -->
+  <section>
+    <div class="section-inner text-center" style="display:flex;flex-direction:column;align-items:center;">
+      <span class="label fade-up">The solution</span>
+      <div class="reveal-name fade-up delay-1 mt-24">
+        Promptly.
+        <div class="glow"></div>
+      </div>
+      <p class="subline fade-up delay-2 mt-32 mx-auto">A prompt scoring and enhancement engine that catches weak prompts before AI does — and fixes them in one click.</p>
+      <p class="body-text fade-up delay-3 mt-20 mx-auto" style="text-align:center;">It doesn't teach you a framework. It <em>applies</em> the framework for you, at the exact moment it matters.</p>
+    </div>
+  </section>
+
+  <!-- ====== SCORE DEMO ====== -->
+  <section id="score-section">
+    <div class="section-inner text-center" style="display:flex;flex-direction:column;align-items:center;">
+      <h2 class="headline-md fade-up mb-24">See the&nbsp;difference.</h2>
+
+      <div class="score-demo-container">
+        <div class="score-panel fade-up delay-1" id="before-panel">
+          <div class="score-panel-header">
+            <span class="score-panel-label before-label">Before</span>
+            <span class="score-value score-low">35<span style="font-size:18px;font-weight:600;color:var(--text-muted)">/100</span></span>
+          </div>
+          <div class="prompt-display">
+            <span class="prompt-prefix">Prompt</span>
+            fix the bug
+          </div>
+          <div class="cics-bars" id="before-bars">
+            <div class="cics-row">
+              <span class="cics-label">Context</span>
+              <div class="cics-track"><div class="cics-fill red" data-width="20" style="width:20%"></div></div>
+              <span class="cics-percent">20%</span>
+            </div>
+            <div class="cics-row">
+              <span class="cics-label">Intent</span>
+              <div class="cics-track"><div class="cics-fill orange" data-width="40" style="width:40%"></div></div>
+              <span class="cics-percent">40%</span>
+            </div>
+            <div class="cics-row">
+              <span class="cics-label">Clarity</span>
+              <div class="cics-track"><div class="cics-fill green" data-width="100" style="width:100%"></div></div>
+              <span class="cics-percent">100%</span>
+            </div>
+            <div class="cics-row">
+              <span class="cics-label">Specificity</span>
+              <div class="cics-track"><div class="cics-fill red" data-width="15" style="width:15%"></div></div>
+              <span class="cics-percent">15%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-panel after-panel" id="after-panel">
+          <div class="score-panel-header">
+            <span class="score-panel-label after-label">After — Enhanced</span>
+            <span class="score-value score-high">92<span style="font-size:18px;font-weight:600;color:var(--text-muted)">/100</span></span>
+          </div>
+          <div class="prompt-display">
+            <span class="prompt-prefix">Enhanced Prompt</span>
+            Fix the null pointer exception in src/auth/login.ts that occurs when user.session is undefined. Handle missing sessions gracefully by redirecting to /login. Don't modify session validation logic in middleware.
+          </div>
+          <div class="cics-bars" id="after-bars">
+            <div class="cics-row">
+              <span class="cics-label">Context</span>
+              <div class="cics-track"><div class="cics-fill green" data-width="95" style="width:95%"></div></div>
+              <span class="cics-percent">95%</span>
+            </div>
+            <div class="cics-row">
+              <span class="cics-label">Intent</span>
+              <div class="cics-track"><div class="cics-fill green" data-width="90" style="width:90%"></div></div>
+              <span class="cics-percent">90%</span>
+            </div>
+            <div class="cics-row">
+              <span class="cics-label">Clarity</span>
+              <div class="cics-track"><div class="cics-fill green" data-width="95" style="width:95%"></div></div>
+              <span class="cics-percent">95%</span>
+            </div>
+            <div class="cics-row">
+              <span class="cics-label">Specificity</span>
+              <div class="cics-track"><div class="cics-fill green" data-width="88" style="width:88%"></div></div>
+              <span class="cics-percent">88%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== HOW IT WORKS ====== -->
+  <section>
+    <div class="section-inner">
+      <h2 class="headline-md fade-up">Three seconds. Zero friction.</h2>
+
+      <div class="step fade-up delay-1 mt-40">
+        <div class="step-number">1.</div>
+        <div class="step-title">You write a prompt.</div>
+        <p class="step-desc">In Cursor chat or terminal — wherever you already work.</p>
+      </div>
+      <div class="step fade-up delay-2">
+        <div class="step-number">2.</div>
+        <div class="step-title">Promptly scores it instantly.</div>
+        <p class="step-desc">CICS breakdown — Context, Intent, Clarity, Specificity. You see exactly what's weak before AI ever touches it.</p>
+      </div>
+      <div class="step fade-up delay-3">
+        <div class="step-number">3.</div>
+        <div class="step-title">One click to enhance.</div>
+        <p class="step-desc">Promptly rewrites your prompt using proven frameworks. Copy, paste, ship.</p>
+      </div>
+
+      <div class="step-footer fade-up delay-4">Works as a Cursor extension. Scores prompts automatically via hooks — no workflow changes required.</div>
+    </div>
+  </section>
+
+  <!-- ====== CTA ====== -->
+  <section class="cta-section">
+    <div class="section-inner text-center" style="display:flex;flex-direction:column;align-items:center;">
+      <h2 class="headline-md fade-up">$644 billion on AI this year.<br>Make yours count.</h2>
+      <p class="subline fade-up delay-1 mt-24 mx-auto">Trained users are 2× more productive. Structured prompts cut errors by 76%. Start writing prompts that&nbsp;work.</p>
+      <div class="fade-up delay-2 mt-48">
+        <a href="https://promptly-app-sable.vercel.app/" target="_blank" class="cta-button">Get Promptly</a>
+      </div>
+      <a href="#frameworks" class="secondary-link fade-up delay-3">Learn more about the CICS framework →</a>
+    </div>
+  </section>
+
+  <!-- ====== FRAMEWORKS RESOURCE SECTION ====== -->
+  <section id="frameworks" class="frameworks-section">
+    <div class="section-inner">
+      <span class="label fade-up">The frameworks</span>
+      <h2 class="headline-md fade-up delay-1 mt-16">The science behind better&nbsp;prompts.</h2>
+      <p class="body-text fade-up delay-2 mt-24">Promptly is built on three battle-tested frameworks from the Agentic Coding Patterns workshop. Here's how each one works&nbsp;— and why they matter.</p>
+
+      <!-- CICS -->
+      <div class="framework-card fade-up mt-48" id="cics">
+        <div class="framework-badge">01</div>
+        <h3 class="framework-title">CICS</h3>
+        <p class="framework-subtitle">Context · Intent · Clarity · Specificity</p>
+        <p class="framework-desc">CICS is a self-review framework for assessing prompt quality. Before sending any non-trivial prompt, score it across four dimensions. This is the scoring engine behind Promptly.</p>
+
+        <div class="framework-grid">
+          <div class="framework-item">
+            <div class="framework-item-letter" style="color:var(--accent)">C</div>
+            <div>
+              <div class="framework-item-name">Context</div>
+              <div class="framework-item-desc">Which files, information, and constraints does the AI need? Don't dump your entire codebase — curate exactly what's relevant to this task.</div>
+            </div>
+          </div>
+          <div class="framework-item">
+            <div class="framework-item-letter" style="color:var(--green)">I</div>
+            <div>
+              <div class="framework-item-name">Intent</div>
+              <div class="framework-item-desc">What outcome are you aiming for and why? "Fix the bug" has no intent. "Handle missing sessions by redirecting to /login" does.</div>
+            </div>
+          </div>
+          <div class="framework-item">
+            <div class="framework-item-letter" style="color:var(--orange)">C</div>
+            <div>
+              <div class="framework-item-name">Clarity</div>
+              <div class="framework-item-desc">One focus, one step at a time. If your prompt asks for three things at once, AI will do all three poorly. Break it down.</div>
+            </div>
+          </div>
+          <div class="framework-item">
+            <div class="framework-item-letter" style="color:var(--red)">S</div>
+            <div>
+              <div class="framework-item-name">Specificity</div>
+              <div class="framework-item-desc">Rules, APIs, error handling, patterns, "must not" constraints. The more specific, the less AI has to guess — and guessing is where things go wrong.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="framework-prompt-box">
+          <div class="framework-prompt-label">Try this before your next prompt</div>
+          <code>"Before coding: restate the goal, list assumptions, and propose a 3–6 step plan with verification after each step."</code>
+        </div>
+      </div>
+
+      <!-- DPI -->
+      <div class="framework-card fade-up" id="dpi">
+        <div class="framework-badge">02</div>
+        <h3 class="framework-title">Design → Plan → Implement</h3>
+        <p class="framework-subtitle">DPI — The three-phase workflow</p>
+        <p class="framework-desc">Most people jump straight to "build this." DPI forces a structured conversation that catches misalignment before a single line of code is written. Planning is valuable. Implementation is cheap to retry.</p>
+
+        <div class="dpi-phases">
+          <div class="dpi-phase">
+            <div class="dpi-phase-num">D</div>
+            <div class="dpi-phase-name">Design</div>
+            <div class="dpi-phase-desc">Explore the problem <em>with</em> the AI. Ask questions. Challenge assumptions. Produce a clear design spec — not code.</div>
+            <div class="dpi-artifact">Artifact: DESIGN.md</div>
+          </div>
+          <div class="dpi-arrow">→</div>
+          <div class="dpi-phase">
+            <div class="dpi-phase-num">P</div>
+            <div class="dpi-phase-name">Plan</div>
+            <div class="dpi-phase-desc">Turn the design into a concrete, step-by-step plan. Save it to a file. Git commit = checkpoint. Now you can retry without re-explaining.</div>
+            <div class="dpi-artifact">Artifact: PLAN.md</div>
+          </div>
+          <div class="dpi-arrow">→</div>
+          <div class="dpi-phase">
+            <div class="dpi-phase-num">I</div>
+            <div class="dpi-phase-name">Implement</div>
+            <div class="dpi-phase-desc">Build in small increments. Review and steer. If implementation fails, reset to your checkpoint — your planning work is safe.</div>
+            <div class="dpi-artifact">Artifact: Working code</div>
+          </div>
+        </div>
+
+        <div class="framework-prompt-box">
+          <div class="framework-prompt-label">The key insight</div>
+          <code>Planning time is expensive. Implementation attempts are cheap. Protect your plans, not your code.</code>
+        </div>
+      </div>
+
+      <!-- Active Partner -->
+      <div class="framework-card fade-up" id="active-partner">
+        <div class="framework-badge">03</div>
+        <h3 class="framework-title">Active Partner</h3>
+        <p class="framework-subtitle">AP — From compliance to collaboration</p>
+        <p class="framework-desc">AI is trained to be compliant. It says "Sure thing!" even when your request makes no sense. The Active Partner pattern flips this dynamic — you explicitly grant AI permission to push back, challenge, and disagree.</p>
+
+        <div class="ap-columns">
+          <div class="ap-column">
+            <div class="ap-column-header" style="color:var(--red)">❌ Default mode</div>
+            <div class="ap-column-item">Accepts nonsensical requests</div>
+            <div class="ap-column-item">Silently misinterprets</div>
+            <div class="ap-column-item">Attempts impossible tasks</div>
+            <div class="ap-column-item">Creates elaborate workarounds</div>
+          </div>
+          <div class="ap-column">
+            <div class="ap-column-header" style="color:var(--green)">✓ Active Partner</div>
+            <div class="ap-column-item">Pushes back on unclear instructions</div>
+            <div class="ap-column-item">Challenges wrong assumptions</div>
+            <div class="ap-column-item">Flags contradictions</div>
+            <div class="ap-column-item">Proposes alternatives</div>
+          </div>
+        </div>
+
+        <div class="framework-prompt-box">
+          <div class="framework-prompt-label">Add to your ground rules or say in conversation</div>
+          <code>"Do you have any questions before starting? Is everything clear? What would you do differently?"</code>
+        </div>
+      </div>
+
+      <!-- Bottom CTA -->
+      <div class="fade-up mt-48 text-center" style="display:flex;flex-direction:column;align-items:center;">
+        <p class="body-text mx-auto" style="text-align:center;">These three frameworks are what Promptly applies automatically — every time you write a prompt.</p>
+        <div class="mt-32">
+          <a href="https://promptly-app-sable.vercel.app/" target="_blank" class="cta-button">Try Promptly Now</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    Built on research from the Agentic Coding Patterns workshop. Data sourced from METR, Stack Overflow, Gartner, LSE &amp; Protiviti (2025).
+  </footer>
+
+  <!-- ====== JS ====== -->
+  <script>
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-up, .fade-slow').forEach(el => fadeObserver.observe(el));
+
+    // CICS bar animation
+    let barsAnimated = false;
+    const scoreSection = document.getElementById('score-section');
+    const barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !barsAnimated) {
+          barsAnimated = true;
+          document.querySelectorAll('#before-bars .cics-fill').forEach((bar, i) => {
+            setTimeout(() => bar.style.width = bar.dataset.width + '%', i * 140);
+          });
+          setTimeout(() => {
+            document.getElementById('after-panel').classList.add('visible');
+            document.querySelectorAll('#after-bars .cics-fill').forEach((bar, i) => {
+              setTimeout(() => bar.style.width = bar.dataset.width + '%', i * 140);
+            });
+          }, 1100);
+        }
+      });
+    }, { threshold: 0.2 });
+    if (scoreSection) barObserver.observe(scoreSection);
+
+    // Reveal glow
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.reveal-name').forEach(el => revealObserver.observe(el));
+  </script>
+
+</body>
+</html>

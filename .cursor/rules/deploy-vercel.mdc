@@ -1,0 +1,35 @@
+---
+description: Steps to build and deploy the Promptly Trainer app to Vercel production
+globs:
+alwaysApply: false
+---
+
+# Deploy to Vercel
+
+When the user asks to deploy to Vercel, run these two commands **sequentially** from the project root:
+
+## 1. Build
+
+```bash
+cd /Users/castilj4/Documents/projects/promptly-app && NODE_TLS_REJECT_UNAUTHORIZED=0 npx vercel build --prod 2>&1
+```
+
+- `NODE_TLS_REJECT_UNAUTHORIZED=0` is required to work around a TLS certificate issue on this machine.
+- This runs `tsc` + `vite build` and outputs prebuilt artifacts to `.vercel/output`.
+- Wait for this to finish successfully before proceeding.
+
+## 2. Deploy
+
+```bash
+cd /Users/castilj4/Documents/projects/promptly-app && NODE_TLS_REJECT_UNAUTHORIZED=0 npx vercel deploy --prod --prebuilt 2>&1
+```
+
+- `--prebuilt` tells Vercel to use the local build artifacts instead of building remotely.
+- The production alias is **https://promptly-app-sable.vercel.app**.
+
+## Notes
+
+- The `GROQ_API_KEY` environment variable is already configured in the Vercel project settings — no need to set it again.
+- The Vercel project is linked under the team **justincasts-projects/promptly-app**.
+- If you get a git author access error, ensure the last commit author email matches the Vercel account: `justincastillovalladares@gmail.com`.
+- Always confirm the build step succeeds (exit code 0) before running the deploy step.
