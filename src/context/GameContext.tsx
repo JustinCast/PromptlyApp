@@ -26,7 +26,8 @@ export type GameAction =
   | { type: 'CONSUME_SHIELD' }
   | { type: 'UPDATE_SETTINGS'; payload: Partial<GameState['settings']> }
   | { type: 'RESET_PROGRESS' }
-  | { type: 'CLEAR_CURRENT_SET' };
+  | { type: 'CLEAR_CURRENT_SET' }
+  | { type: 'COMPLETE_LESSON'; payload: { lessonId: string; trackId: string; xp: number } };
 
 // ─── Helpers ───
 function getTodayDate(): string {
@@ -227,6 +228,23 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'CLEAR_CURRENT_SET': {
       return { ...state, currentSet: null };
+    }
+
+    case 'COMPLETE_LESSON': {
+      const { lessonId, xp } = action.payload;
+      if (state.learningProgress.completedLessons.includes(lessonId)) return state;
+      return {
+        ...state,
+        profile: {
+          ...state.profile,
+          totalXP: state.profile.totalXP + xp,
+        },
+        learningProgress: {
+          ...state.learningProgress,
+          completedLessons: [...state.learningProgress.completedLessons, lessonId],
+          currentTrackId: action.payload.trackId,
+        },
+      };
     }
 
     default:

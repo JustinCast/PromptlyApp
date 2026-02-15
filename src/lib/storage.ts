@@ -35,6 +35,10 @@ export const DEFAULT_GAME_STATE: GameState = {
   currentSet: null,
   setHistory: [],
   dailyCompletedDates: [],
+  learningProgress: {
+    completedLessons: [],
+    currentTrackId: null,
+  },
 };
 
 function migrate(envelope: StorageEnvelope): StorageEnvelope {
@@ -58,6 +62,7 @@ export function loadState(): GameState {
       profile: { ...DEFAULT_GAME_STATE.profile, ...migrated.state.profile },
       streak: { ...DEFAULT_GAME_STATE.streak, ...migrated.state.streak },
       settings: { ...DEFAULT_GAME_STATE.settings, ...migrated.state.settings },
+      learningProgress: { ...DEFAULT_GAME_STATE.learningProgress, ...migrated.state.learningProgress },
     };
   } catch {
     console.warn('Failed to load state from localStorage, using defaults');

@@ -1,22 +1,61 @@
 @import "tailwindcss";
 
+/* ─── Theme variables: light (default) & dark ─── */
+:root {
+  --bg: #f8f8f8;
+  --bg-card: #ffffff;
+  --bg-card-alt: #f0f0f0;
+  --bg-hover: #e8e8e8;
+  --bg-input: #ffffff;
+
+  --text-primary: #1a1a1a;
+  --text-secondary: #555555;
+  --text-muted: #888888;
+
+  --accent-glow: #3b82f640;
+
+  --border: #e0e0e0;
+  --border-hover: #c0c0c0;
+
+  --scrollbar-thumb: #c0c0c0;
+}
+
+.dark {
+  --bg: #0a0a0a;
+  --bg-card: #141414;
+  --bg-card-alt: #1a1a1a;
+  --bg-hover: #1f1f1f;
+  --bg-input: #111111;
+
+  --text-primary: #f5f5f5;
+  --text-secondary: #a0a0a0;
+  --text-muted: #666666;
+
+  --accent-glow: #3b82f680;
+
+  --border: #262626;
+  --border-hover: #404040;
+
+  --scrollbar-thumb: #333333;
+}
+
 @theme {
   /* Background colors */
-  --color-bg: #0a0a0a;
-  --color-bg-card: #141414;
-  --color-bg-card-alt: #1a1a1a;
-  --color-bg-hover: #1f1f1f;
-  --color-bg-input: #111111;
+  --color-bg: var(--bg);
+  --color-bg-card: var(--bg-card);
+  --color-bg-card-alt: var(--bg-card-alt);
+  --color-bg-hover: var(--bg-hover);
+  --color-bg-input: var(--bg-input);
 
   /* Text colors */
-  --color-text-primary: #f5f5f5;
-  --color-text-secondary: #a0a0a0;
-  --color-text-muted: #666666;
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
 
   /* Accent colors */
   --color-accent: #3b82f6;
   --color-accent-hover: #2563eb;
-  --color-accent-glow: #3b82f680;
+  --color-accent-glow: var(--accent-glow);
 
   /* Score colors */
   --color-score-green: #22c55e;
@@ -31,8 +70,8 @@
   --color-cyan: #06b6d4;
 
   /* Border colors */
-  --color-border: #262626;
-  --color-border-hover: #404040;
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
 
   /* Fonts */
   --font-display: 'Outfit', sans-serif;
@@ -75,7 +114,20 @@
 /* Base styles */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #333 transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/* Cursor pointer for all interactive elements */
+button,
+a,
+[role="button"],
+input[type="checkbox"],
+input[type="radio"],
+input[type="submit"],
+input[type="reset"],
+select,
+label[for] {
+  cursor: pointer;
 }
 
 body {
@@ -83,6 +135,7 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text-primary);
   min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -103,7 +156,7 @@ code, pre, .font-mono {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #333;
+  background-color: var(--scrollbar-thumb);
   border-radius: 3px;
 }
 

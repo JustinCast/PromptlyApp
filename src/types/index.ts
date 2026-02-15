@@ -165,6 +165,46 @@ export function getFrameworkDimensions(framework: Framework | null | undefined):
   return framework.dimensions;
 }
 
+// ─── Learning Paths ───
+export interface LessonTheory {
+  definition: string;
+  whenToUse: string;
+  keyInsight: string;
+}
+
+export interface LessonReference {
+  label: string;
+  url: string;
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  techniqueNumber: number;
+  summary: string;
+  theory: LessonTheory;
+  examplePrompt: string;
+  exampleExplanation: string;
+  practiceExercise: Exercise;
+  scoringDimensions: FrameworkDimension[];
+  keyReference: LessonReference;
+  xpReward: number;
+}
+
+export interface Track {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  color: string;
+  lessons: Lesson[];
+}
+
+export interface LearningProgress {
+  completedLessons: string[];
+  currentTrackId: string | null;
+}
+
 // ─── User Profile / Settings ───
 export interface UserProfile {
   totalXP: number;
@@ -191,6 +231,7 @@ export interface GameState {
   currentSet: CurrentSetState | null;
   setHistory: SetResult[];
   dailyCompletedDates: string[];
+  learningProgress: LearningProgress;
 }
 
 export interface CurrentSetState {

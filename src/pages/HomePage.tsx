@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useGame } from '@/context/GameContext';
@@ -8,56 +8,31 @@ import { getDailyChallenge, getRandomExerciseSet } from '@/data/exercises';
 import { Button } from '@/components/shared/Button';
 import { ProgressBar } from '@/components/shared/ProgressBar';
 import type { Difficulty } from '@/types';
-import { DIFFICULTY_LABELS, DIFFICULTY_EMOJI, DIFFICULTY_COLORS } from '@/types';
+import { DIFFICULTY_LABELS, DIFFICULTY_COLORS } from '@/types';
 import frameworksData from '@/data/frameworks.json';
-import type { Framework } from '@/types';
+import tracksData from '@/data/tracks.json';
+import type { Framework, Track } from '@/types';
 
 const frameworks = frameworksData as Framework[];
+const tracks = tracksData as unknown as Track[];
 
 const FUN_FACTS = [
-  // --- Benefits of good prompting ---
-  'A well-crafted prompt can cut AI task completion time by up to 60%, turning a 30-minute workflow into a 12-minute one.',
-  'Developers who write structured prompts report 3× fewer "retry" cycles when generating code with AI assistants.',
-  'Adding "Let\'s think step by step" to a prompt can improve GPT accuracy by over 40% — one sentence, massive difference.',
-  'Few-shot prompting (giving 2–3 examples) can match or outperform expensive fine-tuning for many business tasks.',
-  'Teams that standardize their prompts across projects see up to 35% more consistent AI output quality.',
-  'A clear system prompt can reduce hallucination rates by up to 50%, saving hours of manual fact-checking.',
-  'Prompt engineers at top companies earn over $300K/year — proof that writing good instructions is a real skill.',
-  'Companies using structured prompt templates for customer support AI see 28% higher customer satisfaction scores.',
-  'Role-playing prompts ("You are a senior tax advisor...") activate specialized response patterns that dramatically improve answer depth.',
-  'Adding constraints like word limits or format requirements often produces more creative and focused AI outputs than open-ended requests.',
-
-  // --- Cost of bad prompting ---
-  'McKinsey estimates enterprises waste $2.5 billion annually on AI projects that underdeliver — vague prompting is a top contributor.',
-  'A 2024 Gartner study found that 30% of generative AI projects were abandoned after proof-of-concept, often due to poor prompt design.',
-  'Samsung banned ChatGPT internally after employees accidentally leaked proprietary source code through careless prompts.',
-  'Bad prompts in automated pipelines can silently compound errors — one company traced a $400K data misclassification back to a single ambiguous instruction.',
-  'Businesses using AI for content generation without prompt quality checks publish inaccurate information 23% of the time, risking brand trust.',
-  'A healthcare AI pilot was shelved after poorly prompted models gave inconsistent triage advice — each retry cost the hospital $15K in staff hours.',
-  'The average enterprise employee wastes 2+ hours per week rephrasing prompts that didn\'t work the first time. That\'s over 100 lost hours per year.',
-  'An e-commerce company lost an estimated $1.2M in a quarter after an AI pricing tool, fed vague prompts, systematically underpriced inventory.',
-
-  // --- AI facts, history & polemics ---
-  'The word "prompt" comes from the Latin "promptus," meaning "brought forth" — we\'re literally summoning answers.',
-  'The first chatbot, ELIZA, was created in 1966. Its creator, Joseph Weizenbaum, was disturbed when people formed emotional bonds with it.',
-  'OpenAI\'s GPT-4 has an estimated 1.7 trillion parameters. Your brain has ~100 trillion synapses — but it runs on just 20 watts.',
-  'In 2023, a lawyer used ChatGPT to draft a legal brief that cited six completely fabricated court cases. The judge was not amused.',
-  'Italy temporarily banned ChatGPT in 2023 over privacy concerns, becoming the first Western country to do so.',
-  'The New York Times sued OpenAI alleging that GPT models memorized and reproduced millions of their copyrighted articles.',
-  'Google\'s AI overview once told users to put glue on pizza to keep the cheese from sliding off — sourced from a joke Reddit post.',
-  'Chain-of-thought prompting was discovered in a 2022 paper by Google Brain researchers and changed how the industry thinks about reasoning.',
-  'The "temperature" setting in LLMs is borrowed from thermodynamics — higher temperature means more random (creative) token sampling.',
-  'Retrieval-Augmented Generation (RAG) was invented because even the best prompts can\'t fix an LLM that doesn\'t have the right information.',
-  'Artists filed a class-action lawsuit against Stability AI, Midjourney, and DeviantArt, claiming AI art models were trained on billions of images without consent.',
-  'The term "hallucination" in AI was controversial — critics argue it anthropomorphizes what is simply statistical pattern-matching gone wrong.',
-  'In 2024, Air Canada was ordered to honor a refund policy that its chatbot fabricated. The court ruled the airline was liable for its AI\'s mistakes.',
-  'Stack Overflow temporarily banned AI-generated answers after a flood of confident-sounding but incorrect posts overwhelmed moderators.',
-  'The first "jailbreak" prompts appeared within hours of ChatGPT\'s public release, sparking an ongoing cat-and-mouse game with safety teams.',
-  'Negative prompting ("Don\'t do X") is often less effective than positive framing ("Do Y instead") — LLMs struggle with negation.',
-  'Self-consistency prompting asks the LLM to solve a problem multiple times and picks the majority answer, boosting accuracy by up to 20%.',
-  'The CICS framework ensures every prompt covers Context, Intent, Clarity, and Specificity — four pillars that catch most common mistakes.',
-  'The Active Partner framework fights "compliance bias" — AI\'s tendency to silently agree even when the user is clearly wrong.',
-  'Tree-of-thought prompting lets AI explore multiple reasoning paths simultaneously, mimicking how humans weigh options before deciding.',
+  'A well-crafted prompt can cut AI task completion time by up to 60%.',
+  'Developers who write structured prompts report 3x fewer "retry" cycles with AI assistants.',
+  'Adding "Let\'s think step by step" to a prompt can improve GPT accuracy by over 40%.',
+  'Few-shot prompting (giving 2-3 examples) can match or outperform expensive fine-tuning.',
+  'Teams that standardize their prompts see up to 35% more consistent AI output quality.',
+  'A clear system prompt can reduce hallucination rates by up to 50%.',
+  'Companies using structured prompt templates see 28% higher customer satisfaction scores.',
+  'Role-playing prompts activate specialized response patterns that improve answer depth.',
+  'Adding constraints like word limits often produces more creative and focused AI outputs.',
+  'McKinsey estimates enterprises waste $2.5 billion annually on AI projects — vague prompting is a top contributor.',
+  'Samsung banned ChatGPT internally after employees leaked source code through careless prompts.',
+  'The average enterprise employee wastes 2+ hours per week rephrasing prompts that didn\'t work.',
+  'Chain-of-thought prompting was discovered in a 2022 paper by Google Brain.',
+  'The CICS framework covers Context, Intent, Clarity, and Specificity — four pillars that catch most mistakes.',
+  'Negative prompting is often less effective than positive framing — LLMs struggle with negation.',
+  'Self-consistency prompting picks the majority answer across multiple runs, boosting accuracy by up to 20%.',
 ];
 
 const container = {
@@ -69,18 +44,54 @@ const item = {
   show: { opacity: 1, y: 0 },
 };
 
+/* ─── SVG icon components ─── */
+const StreakIcon = ({ size = 24 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-score-orange">
+    <path d="M12 2c0 4-4 6-4 10a4 4 0 0 0 8 0c0-4-4-6-4-10z" fill="currentColor" opacity="0.2" />
+    <path d="M12 2c0 4-4 6-4 10a4 4 0 0 0 8 0c0-4-4-6-4-10z" />
+  </svg>
+);
+
+const TrophyIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-score-orange">
+    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+    <path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+  </svg>
+);
+
+const EyeIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-accent">
+    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+);
+
+const ArrowRightIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+  </svg>
+);
+
+// Pick once at module load — pure at render time
+const funFact = FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)];
+
 export function HomePage() {
   const navigate = useNavigate();
   const { state, dispatch } = useGame();
-  const { currentStreak, isStreakActive, completedToday, shields } = useStreak();
+  const { currentStreak, shields } = useStreak();
   const rank = getRankFromXP(state.profile.totalXP);
   const xpProgress = getXPProgress(state.profile.totalXP);
 
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('medium');
   const [selectedFramework, setSelectedFramework] = useState(state.settings.preferredFramework);
-
-  // Pick a random fun fact on each visit/render
-  const funFact = useMemo(() => FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)], []);
 
   const dailyChallenge = getDailyChallenge();
   const dailyCompleted = dailyChallenge
@@ -88,6 +99,10 @@ export function HomePage() {
     : false;
 
   const difficulties: Difficulty[] = ['easy', 'medium', 'hard'];
+
+  const totalLessons = tracks.reduce((sum, t) => sum + t.lessons.length, 0);
+  const completedLessons = state.learningProgress.completedLessons.length;
+  const learningPct = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
   const startPractice = () => {
     const exercises = getRandomExerciseSet(selectedDifficulty, 5);
@@ -120,34 +135,24 @@ export function HomePage() {
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Greeting */}
-      <motion.div variants={item} className="flex items-center justify-between">
-        <div>
+      <motion.div variants={item} className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="font-display text-2xl font-bold sm:text-3xl">
             {getGreeting()}
           </h1>
-          <p className="mt-1 text-text-secondary">
+          <p className="mt-1 text-sm text-text-secondary sm:text-base">
             Ready to sharpen your prompt skills?
           </p>
         </div>
         {currentStreak > 0 && (
-          <motion.div
-            className="flex flex-col items-center rounded-xl border border-border bg-bg-card px-4 py-3"
-            animate={isStreakActive ? { borderColor: ['#262626', '#f59e0b40', '#262626'] } : {}}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            <motion.span
-              className="text-2xl"
-              animate={{ scale: [1, 1.15, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            >
-              🔥
-            </motion.span>
-            <span className="font-mono text-lg font-bold text-score-orange">{currentStreak}</span>
-            <span className="text-xs text-text-muted">day streak</span>
+          <div className="flex shrink-0 flex-col items-center rounded-xl border border-border bg-bg-card px-3 py-2 sm:px-4 sm:py-3">
+            <StreakIcon size={20} />
+            <span className="mt-1 font-mono text-base font-bold text-score-orange sm:text-lg">{currentStreak}</span>
+            <span className="text-[10px] text-text-muted sm:text-xs">day streak</span>
             {shields > 0 && (
-              <span className="mt-1 text-xs text-text-muted">🛡️ ×{shields}</span>
+              <span className="mt-1 text-[10px] text-text-muted sm:text-xs">{shields} shield{shields > 1 ? 's' : ''}</span>
             )}
-          </motion.div>
+          </div>
         )}
       </motion.div>
 
@@ -156,7 +161,7 @@ export function HomePage() {
         variants={item}
         className="rounded-xl border border-border bg-bg-card-alt px-5 py-4"
       >
-        <p className="text-base leading-relaxed text-text-secondary">
+        <p className="text-sm leading-relaxed text-text-secondary">
           <span className="mr-1.5 font-semibold text-accent">Did you know?</span>
           {funFact}
         </p>
@@ -170,8 +175,57 @@ export function HomePage() {
         } />
         <StatCard label="Sets Completed" value={state.profile.totalSetsCompleted.toString()} />
         <StatCard label="Avg Score" value={
-          state.profile.averageScore > 0 ? `${state.profile.averageScore}` : '—'
+          state.profile.averageScore > 0 ? `${state.profile.averageScore}` : '\u2014'
         } />
+      </motion.div>
+
+      {/* Learning Paths Banner */}
+      <motion.div
+        variants={item}
+        onClick={() => navigate('/learn')}
+        className="group relative overflow-hidden rounded-2xl border border-accent/20 bg-gradient-to-r from-accent/5 via-accent/10 to-purple/5 p-4 transition-all hover:border-accent/40 hover:shadow-lg hover:shadow-accent/5 cursor-pointer sm:p-5"
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex-1">
+            <div className="mb-1 text-xs font-medium uppercase tracking-wider text-accent">
+              Learning Paths
+            </div>
+            <h2 className="font-display text-base font-semibold sm:text-lg">
+              Master prompt engineering, one lesson at a time
+            </h2>
+            <p className="mt-1 text-xs text-text-secondary sm:text-sm">
+              {completedLessons === 0
+                ? `${totalLessons} structured lessons across ${tracks.length} tracks. Start from the basics and work your way up.`
+                : `You've completed ${completedLessons} of ${totalLessons} lessons. Keep going!`}
+            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-accent/10 sm:w-32">
+                <div
+                  className="h-full rounded-full bg-accent transition-all"
+                  style={{ width: `${Math.max(learningPct, 2)}%` }}
+                />
+              </div>
+              <span className="text-xs font-medium text-text-muted">{learningPct}% complete</span>
+            </div>
+            <div className="mt-4">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-colors group-hover:bg-accent-hover">
+                {completedLessons === 0 ? 'Start learning' : 'Continue learning'}
+                <ArrowRightIcon />
+              </span>
+            </div>
+          </div>
+          {/* Decorative track list */}
+          <div className="hidden shrink-0 sm:block">
+            <div className="flex flex-col gap-1.5 opacity-60">
+              {tracks.slice(0, 3).map((t, i) => (
+                <div key={t.id} className="flex items-center gap-2 rounded-lg bg-bg-card/60 px-3 py-1.5 text-xs text-text-muted">
+                  <span className="font-mono text-accent" style={{ opacity: 1 - i * 0.2 }}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className="truncate">{t.title}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </motion.div>
 
       {/* Daily Challenge */}
@@ -190,7 +244,7 @@ export function HomePage() {
           <div className="mt-4">
             {dailyCompleted ? (
               <div className="flex items-center gap-2 text-sm text-score-green">
-                <span>✓</span> Completed today
+                <CheckIcon /> Completed today
               </div>
             ) : (
               <Button onClick={startDaily}>
@@ -208,15 +262,14 @@ export function HomePage() {
           Pick your difficulty and framework, then tackle 5 exercises.
         </p>
 
-        {/* Difficulty Selection — compact segmented control */}
+        {/* Difficulty Selection */}
         <div className="mt-4">
           <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-text-muted">
             Difficulty
           </label>
-          <div className="relative inline-flex rounded-full border border-border bg-bg-card-alt p-0.5">
+          <div className="relative inline-flex flex-wrap rounded-full border border-border bg-bg-card-alt p-0.5">
             {difficulties.map((d) => {
               const isSelected = selectedDifficulty === d;
-              // WCAG AA: use dark text on colored backgrounds for ≥4.5:1 contrast
               const selectedStyles: Record<Difficulty, { bg: string; text: string }> = {
                 easy:   { bg: '#22c55e', text: '#052e16' },
                 medium: { bg: '#f59e0b', text: '#451a03' },
@@ -226,7 +279,7 @@ export function HomePage() {
                 <button
                   key={d}
                   onClick={() => setSelectedDifficulty(d)}
-                  className={`relative z-10 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                  className={`relative z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all sm:px-4 ${
                     isSelected ? 'shadow-sm' : 'text-text-secondary hover:text-text-primary'
                   }`}
                   style={
@@ -235,7 +288,10 @@ export function HomePage() {
                       : undefined
                   }
                 >
-                  <span className="text-[11px]">{DIFFICULTY_EMOJI[d]}</span>
+                  <span
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ backgroundColor: DIFFICULTY_COLORS[d] }}
+                  />
                   <span>{DIFFICULTY_LABELS[d]}</span>
                 </button>
               );
@@ -248,7 +304,7 @@ export function HomePage() {
           <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-text-muted">
             Framework
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {frameworks.map((f) => (
               <button
                 key={f.id}
@@ -273,25 +329,29 @@ export function HomePage() {
       </motion.div>
 
       {/* Quick Links */}
-      <motion.div variants={item} className="grid grid-cols-2 gap-3">
+      <motion.div variants={item} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <button
           onClick={() => navigate('/achievements')}
-          className="rounded-xl border border-border bg-bg-card p-4 text-left transition-colors hover:border-border-hover"
+          className="flex items-center gap-3 rounded-xl border border-border bg-bg-card p-4 text-left transition-colors hover:border-border-hover"
         >
-          <span className="text-2xl">🏆</span>
-          <div className="mt-2 text-sm font-medium">Achievements</div>
-          <div className="text-xs text-text-muted">
-            {state.achievements.length} unlocked
+          <div className="shrink-0"><TrophyIcon /></div>
+          <div className="min-w-0">
+            <div className="text-sm font-medium">Achievements</div>
+            <div className="text-xs text-text-muted">
+              {state.achievements.length} unlocked
+            </div>
           </div>
         </button>
         <button
           onClick={() => navigate('/score')}
-          className="rounded-xl border border-border bg-bg-card p-4 text-left transition-colors hover:border-border-hover"
+          className="flex items-center gap-3 rounded-xl border border-border bg-bg-card p-4 text-left transition-colors hover:border-border-hover"
         >
-          <span className="text-2xl">🔍</span>
-          <div className="mt-2 text-sm font-medium">Score a Prompt</div>
-          <div className="text-xs text-text-muted">
-            Get instant feedback
+          <div className="shrink-0"><EyeIcon /></div>
+          <div className="min-w-0">
+            <div className="text-sm font-medium">Score a Prompt</div>
+            <div className="text-xs text-text-muted">
+              Get instant feedback
+            </div>
           </div>
         </button>
       </motion.div>

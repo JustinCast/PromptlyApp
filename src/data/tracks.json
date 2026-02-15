@@ -1,0 +1,631 @@
+[
+  {
+    "id": "foundations",
+    "title": "Foundations",
+    "description": "Master the three core techniques every prompt engineer starts with. No special tooling needed — these work across all major LLMs.",
+    "icon": "🧱",
+    "color": "#22c55e",
+    "lessons": [
+      {
+        "id": "zero-shot",
+        "title": "Zero-Shot Prompting",
+        "techniqueNumber": 1,
+        "summary": "Give the model a task with no examples — just a clear instruction.",
+        "theory": {
+          "definition": "Zero-shot prompting means presenting a task to an LLM using only a natural language instruction, with no examples of desired input-output behavior. The model relies entirely on pre-trained knowledge and instruction-following capabilities.",
+          "whenToUse": "Use zero-shot for simple, well-defined tasks the model already understands — classification, translation, summarization. It's your baseline before escalating to few-shot. Instruction-tuned models (Claude, GPT-4, Gemini) and reasoning models (o1/o3, DeepSeek R1) often perform well zero-shot.",
+          "keyInsight": "Adding just \"Let's think step by step\" to a zero-shot prompt can improve accuracy by over 40%. One sentence, massive difference. This is called zero-shot chain-of-thought."
+        },
+        "examplePrompt": "Classify the following text as neutral, negative, or positive.\n\nText: I think the vacation is okay.\nSentiment:",
+        "exampleExplanation": "This prompt works because it gives a clear task (classify), defines the exact output categories (neutral/negative/positive), and provides the input text in a structured format. No examples needed — the model understands sentiment classification from pre-training.",
+        "practiceExercise": {
+          "id": "learn-zero-shot-01",
+          "difficulty": "easy",
+          "category": "zero-shot",
+          "type": "scenario",
+          "scenario": "You have a list of customer support tickets and need to categorize each one as 'billing', 'technical', or 'account'. Write a zero-shot prompt (no examples!) that instructs an AI to classify a given ticket into one of these categories.",
+          "rubricWeights": { "taskClarity": 1.5, "outputSpec": 1.5, "inputStructure": 1, "noExamples": 1 },
+          "hints": ["State the classification task clearly", "List the exact categories the AI should use", "Specify the expected output format"],
+          "tags": ["zero-shot", "classification", "foundations"]
+        },
+        "scoringDimensions": [
+          { "key": "taskClarity", "label": "Task Clarity", "description": "How clearly the instruction defines what the model should do, without ambiguity.", "tip": "Is the task stated in one clear sentence? Could it be misread?" },
+          { "key": "outputSpec", "label": "Output Specification", "description": "Whether the prompt defines the exact output categories, format, or structure expected.", "tip": "Did you list the exact labels/categories? Did you specify the format?" },
+          { "key": "inputStructure", "label": "Input Structure", "description": "How well the input data is separated and presented to the model.", "tip": "Is the input clearly delineated from the instruction? Would the model know where the data starts?" },
+          { "key": "noExamples", "label": "Zero-Shot Discipline", "description": "Whether the prompt relies purely on instruction without sneaking in examples.", "tip": "Did you avoid including input-output examples? Zero-shot means instruction only." }
+        ],
+        "keyReference": { "label": "Brown et al. — Language Models are Few-Shot Learners (NeurIPS 2020)", "url": "https://arxiv.org/abs/2005.14165" },
+        "xpReward": 10
+      },
+      {
+        "id": "few-shot",
+        "title": "Few-Shot Prompting",
+        "techniqueNumber": 2,
+        "summary": "Include a few input-output examples so the model learns the pattern in-context.",
+        "theory": {
+          "definition": "Few-shot prompting includes a small number of input-output demonstration examples in the prompt before the actual task. The model learns the pattern \"in-context\" from these demonstrations without any weight updates. Anthropic calls this \"multishot prompting.\"",
+          "whenToUse": "Use few-shot when zero-shot produces unsatisfactory results. It's ideal for tasks requiring a specific output format (JSON, tables), classification with defined label mappings, style/tone matching, or domain-specific conventions. Typically 3-5 examples provide strong results with diminishing returns beyond that.",
+          "keyInsight": "Few-shot prompting can match or outperform expensive fine-tuning for many business tasks. The key is choosing diverse, representative examples that cover edge cases — not just the easy ones."
+        },
+        "examplePrompt": "Classify each email as \"Personal\" or \"Commercial.\"\n\nEmail: \"Hi Tom, we're having a party this weekend. Can you come?\"\nClassification: Personal\n\nEmail: \"Hi Tom, save up to 35% when you book within two days!\"\nClassification: Commercial\n\nEmail: \"Hi Tom, I wanted to share some photos from our trip last summer.\"\nClassification:",
+        "exampleExplanation": "This prompt demonstrates few-shot prompting by providing two labeled examples before the actual task. The examples establish the pattern (email → classification) and cover both categories. The model can now classify the third email by following the established pattern.",
+        "practiceExercise": {
+          "id": "learn-few-shot-01",
+          "difficulty": "easy",
+          "category": "few-shot",
+          "type": "scenario",
+          "scenario": "You need an AI to convert informal chat messages into professional business language. Write a few-shot prompt that includes 2-3 examples of informal → professional rewrites, then presents a new message for the AI to transform.",
+          "rubricWeights": { "exampleQuality": 1.5, "exampleDiversity": 1, "patternConsistency": 1.5, "taskCompletion": 1 },
+          "hints": ["Include 2-3 diverse examples covering different tones", "Make your examples follow a consistent format", "End with a new input for the model to complete"],
+          "tags": ["few-shot", "examples", "foundations"]
+        },
+        "scoringDimensions": [
+          { "key": "exampleQuality", "label": "Example Quality", "description": "Whether the provided examples are clear, correct, and demonstrate the desired transformation well.", "tip": "Are your examples realistic? Do they clearly show the input-output mapping?" },
+          { "key": "exampleDiversity", "label": "Example Diversity", "description": "Whether the examples cover different cases, tones, or edge cases rather than repeating the same pattern.", "tip": "Do your examples cover different scenarios, or are they all too similar?" },
+          { "key": "patternConsistency", "label": "Pattern Consistency", "description": "Whether all examples follow the same structural format so the model can learn the pattern.", "tip": "Do all examples use the same Input → Output format consistently?" },
+          { "key": "taskCompletion", "label": "Task Completion", "description": "Whether the prompt ends with a new input for the model to complete, following the established pattern.", "tip": "Did you end with a new input and leave the output blank for the model to fill?" }
+        ],
+        "keyReference": { "label": "Brown et al. — Language Models are Few-Shot Learners (NeurIPS 2020)", "url": "https://arxiv.org/abs/2005.14165" },
+        "xpReward": 10
+      },
+      {
+        "id": "role-prompting",
+        "title": "Role Prompting",
+        "techniqueNumber": 3,
+        "summary": "Assign a specific role or persona to shape the model's tone and expertise.",
+        "theory": {
+          "definition": "Role prompting assigns a specific role, identity, or expertise to an LLM — typically via the system prompt — so it adjusts tone, vocabulary, reasoning approach, and domain focus accordingly. Unlike zero-shot and few-shot, role prompting emerged organically alongside chat-oriented LLMs.",
+          "whenToUse": "Use role prompting when you need to control tone and communication style, direct domain-specific expertise, do creative writing with a specific voice, or build customer-facing applications requiring consistent brand voice. Research shows it is most effective for subjective and open-ended tasks rather than factual questions.",
+          "keyInsight": "The more specific the role, the better. \"You are a board-certified nutritionist with 15 years of clinical experience specializing in metabolic disorders\" activates much more specialized response patterns than just \"You are a nutritionist.\""
+        },
+        "examplePrompt": "System: You are a board-certified nutritionist with 15 years of clinical experience specializing in metabolic disorders. You base recommendations on peer-reviewed research and present information accessibly.\n\nUser: What dietary changes can help manage insulin resistance?",
+        "exampleExplanation": "This prompt sets up a detailed persona with specific credentials (board-certified, 15 years), specialization (metabolic disorders), methodology (peer-reviewed research), and communication style (accessible). This guides the model to respond with authoritative yet understandable health advice.",
+        "practiceExercise": {
+          "id": "learn-role-01",
+          "difficulty": "easy",
+          "category": "role-prompting",
+          "type": "scenario",
+          "scenario": "You're building a children's educational app and need an AI to explain scientific concepts. Write a prompt that assigns the AI a specific role/persona so it explains photosynthesis in a way that's engaging and understandable for 8-year-olds.",
+          "rubricWeights": { "roleSpecificity": 1.5, "expertiseDepth": 1, "communicationStyle": 1.5, "audienceAwareness": 1 },
+          "hints": ["Give the role specific credentials and personality traits", "Specify the audience (age, knowledge level)", "Define the communication style you want"],
+          "tags": ["role-prompting", "persona", "foundations"]
+        },
+        "scoringDimensions": [
+          { "key": "roleSpecificity", "label": "Role Specificity", "description": "How detailed and specific the assigned persona is — credentials, years of experience, specialization.", "tip": "Did you go beyond 'You are a teacher' to include specific traits, credentials, or expertise?" },
+          { "key": "expertiseDepth", "label": "Expertise Depth", "description": "Whether the role includes domain knowledge markers that guide the model's reasoning.", "tip": "Does the persona have a clear area of expertise that shapes how it would answer?" },
+          { "key": "communicationStyle", "label": "Communication Style", "description": "Whether the prompt defines how the persona should communicate — tone, vocabulary level, approach.", "tip": "Did you specify how this persona talks? (e.g., 'accessible', 'technical', 'playful')" },
+          { "key": "audienceAwareness", "label": "Audience Awareness", "description": "Whether the prompt accounts for who will receive the output and adjusts accordingly.", "tip": "Did you specify the target audience so the persona can calibrate its response?" }
+        ],
+        "keyReference": { "label": "Xu et al. — ExpertPrompting (2023)", "url": "https://arxiv.org/abs/2305.14688" },
+        "xpReward": 10
+      }
+    ]
+  },
+  {
+    "id": "structured-frameworks",
+    "title": "Structured Frameworks",
+    "description": "Seven acronym-based frameworks that give prompts repeatable architecture. Each adds distinct emphasis — from minimalist RTF to competition-winning CO-STAR.",
+    "icon": "🏗️",
+    "color": "#8b5cf6",
+    "lessons": [
+      {
+        "id": "co-star",
+        "title": "CO-STAR Framework",
+        "techniqueNumber": 4,
+        "summary": "Context, Objective, Style, Tone, Audience, Response — the competition-winning framework.",
+        "theory": {
+          "definition": "CO-STAR stands for Context (background information), Objective (the task), Style (writing style), Tone (emotional character), Audience (who reads it), and Response format (output structure). It was created by Sheila Teo, who won Singapore's GPT-4 Prompt Engineering Competition with 400+ participants.",
+          "whenToUse": "Use CO-STAR for tasks requiring comprehensive, audience-aware outputs — marketing copy, reports, customer communications, persuasive writing. It's the most well-documented structured framework, officially adopted by GovTech Singapore.",
+          "keyInsight": "CO-STAR's power lies in separating Style from Tone. Style is the writing approach (\"like a tech blog\"), while Tone is the emotional character (\"enthusiastic\"). Most people conflate these, but splitting them gives the model much more precise guidance."
+        },
+        "examplePrompt": "Context: We're launching an AI-powered fitness app with personalized workout plans.\nObjective: Create a blog post encouraging tech-savvy fitness enthusiasts to download the app.\nStyle: Informative yet exciting, like a cutting-edge tech blog.\nTone: Enthusiastic and knowledgeable.\nAudience: Millennials interested in both fitness and technology.\nResponse: A 500-word blog post with subheadings and a call-to-action.",
+        "exampleExplanation": "Each CO-STAR component is explicitly labeled and filled in. The prompt leaves no ambiguity about what the model should produce, for whom, and in what voice. The response format even specifies structure (subheadings) and length (500 words).",
+        "practiceExercise": {
+          "id": "learn-costar-01",
+          "difficulty": "medium",
+          "category": "co-star",
+          "type": "scenario",
+          "scenario": "Your company just released a new remote collaboration tool for distributed teams. Write a prompt using the CO-STAR framework to get an AI to create a LinkedIn announcement post. Make sure to fill in all six components: Context, Objective, Style, Tone, Audience, and Response format.",
+          "rubricWeights": { "coContext": 1, "coObjective": 1, "coStyle": 1.5, "coTone": 1.5, "coAudience": 1, "coResponse": 1 },
+          "hints": ["Label each CO-STAR component explicitly", "Be specific about the audience demographic", "Separate Style (writing approach) from Tone (emotional character)"],
+          "tags": ["co-star", "structured-framework", "marketing"]
+        },
+        "scoringDimensions": [
+          { "key": "coContext", "label": "Context", "description": "Whether the prompt provides sufficient background information for the task.", "tip": "Did you set the scene — what's the product, situation, or background?" },
+          { "key": "coObjective", "label": "Objective", "description": "Whether the task/goal is clearly and specifically stated.", "tip": "Is the objective concrete? 'Create a LinkedIn post' vs 'write something about it.'" },
+          { "key": "coStyle", "label": "Style", "description": "Whether a writing style is defined, distinct from tone.", "tip": "Did you define the writing approach? (e.g., 'like a tech blog', 'conversational', 'formal report')" },
+          { "key": "coTone", "label": "Tone", "description": "Whether the emotional character of the output is specified, distinct from style.", "tip": "Did you specify the feeling? (e.g., 'enthusiastic', 'reassuring', 'urgent')" },
+          { "key": "coAudience", "label": "Audience", "description": "Whether the target reader/consumer is identified with enough detail.", "tip": "Who reads this? Be specific about demographics, knowledge level, or role." },
+          { "key": "coResponse", "label": "Response Format", "description": "Whether the output structure, length, or format is specified.", "tip": "Did you define the format? (word count, sections, bullet points, etc.)" }
+        ],
+        "keyReference": { "label": "Sheila Teo — How I Won Singapore's GPT-4 Prompt Engineering Competition", "url": "https://towardsdatascience.com/how-i-won-singapores-gpt-4-prompt-engineering-competition-34c195a93d41/" },
+        "xpReward": 15
+      },
+      {
+        "id": "risen",
+        "title": "RISEN Framework",
+        "techniqueNumber": 5,
+        "summary": "Role, Instructions, Steps, End goal, Narrowing — step-by-step with guardrails.",
+        "theory": {
+          "definition": "RISEN stands for Role (persona/expertise), Instructions (main task), Steps (numbered procedure to follow), End goal (the bigger-picture purpose), and Narrowing (constraints and limitations). It was created by Kyle Balmer as an extension of the simpler RISE framework.",
+          "whenToUse": "Use RISEN for complex, multi-step tasks — business plans, SOPs, research projects, marketing campaigns — where structured execution with clear boundaries matters. The Steps component makes it especially good for procedural tasks.",
+          "keyInsight": "The 'Narrowing' component is what sets RISEN apart. By explicitly stating what the model should NOT do (word limits, excluded topics, complexity constraints), you prevent the common problem of AI outputs being too broad, too long, or off-topic."
+        },
+        "examplePrompt": "Role: As a marketing strategist,\nInstructions: develop a 6-month campaign for a fitness app targeting young professionals.\nSteps: Include objectives, key messaging, target platforms, and success metrics.\nEnd Goal: The campaign must convey the app's unique value and resonate with the demographic.\nNarrowing: Maximum 1000 words, layman's terms, include both online and offline strategies.",
+        "exampleExplanation": "Each RISEN component guides the model: the Role sets expertise, Instructions define the task, Steps break it down, the End Goal gives purpose, and Narrowing constrains the output. The constraints prevent the model from writing an unfocused 5000-word essay.",
+        "practiceExercise": {
+          "id": "learn-risen-01",
+          "difficulty": "medium",
+          "category": "risen",
+          "type": "scenario",
+          "scenario": "You need an AI to create an onboarding guide for new software developers joining your team. Write a prompt using the RISEN framework — assign a Role, give Instructions, define Steps, state the End goal, and add Narrowing constraints.",
+          "rubricWeights": { "riRole": 1, "riInstructions": 1, "riSteps": 1.5, "riEndGoal": 1, "riNarrowing": 1.5 },
+          "hints": ["Give the AI a relevant expert role", "Number the steps you want covered", "Use Narrowing to set word limits and scope boundaries"],
+          "tags": ["risen", "structured-framework", "onboarding"]
+        },
+        "scoringDimensions": [
+          { "key": "riRole", "label": "Role", "description": "Whether a relevant persona or expertise is assigned to guide the AI's perspective.", "tip": "Did you assign a specific role with relevant expertise for this task?" },
+          { "key": "riInstructions", "label": "Instructions", "description": "Whether the main task is clearly and concisely stated.", "tip": "Is the core task stated clearly in one or two sentences?" },
+          { "key": "riSteps", "label": "Steps", "description": "Whether a numbered or ordered procedure is provided for the AI to follow.", "tip": "Did you break the work into numbered steps or a clear sequence?" },
+          { "key": "riEndGoal", "label": "End Goal", "description": "Whether the bigger-picture purpose or success criteria is defined.", "tip": "Did you explain the 'why' — what does success look like?" },
+          { "key": "riNarrowing", "label": "Narrowing", "description": "Whether constraints, limitations, or exclusions are explicitly stated.", "tip": "Did you set boundaries? (word limits, excluded topics, scope constraints)" }
+        ],
+        "keyReference": { "label": "Kyle Balmer — RISEN Framework via ClickUp", "url": "https://clickup.com/general-resources/playbooks/ai-prompts" },
+        "xpReward": 15
+      },
+      {
+        "id": "rtf",
+        "title": "RTF Framework",
+        "techniqueNumber": 6,
+        "summary": "Role, Task, Format — the minimalist's choice for quick, direct tasks.",
+        "theory": {
+          "definition": "RTF stands for Role (persona), Task (what to accomplish), and Format (output structure). It's the simplest structured framework, distilling the three most common prompt elements into a lightweight template. No single creator — it emerged organically from the practitioner community in 2023.",
+          "whenToUse": "Use RTF for quick, direct tasks: generating lists, explanations, summaries, and straightforward content. When you don't need the full weight of CO-STAR or RISEN, RTF gets you 80% of the benefit with minimal overhead.",
+          "keyInsight": "RTF's strength is its speed. You can internalize it in seconds and apply it to every prompt you write. Think of it as the minimum viable prompt structure — if you're not doing at least RTF, your prompt is probably too vague."
+        },
+        "examplePrompt": "Act as a history professor. Create a lecture outline on the causes of World War I. Show as a detailed outline with key dates.",
+        "exampleExplanation": "Three sentences, three components: Role (history professor), Task (lecture outline on WWI causes), Format (detailed outline with key dates). RTF proves that effective prompting doesn't require verbose templates.",
+        "practiceExercise": {
+          "id": "learn-rtf-01",
+          "difficulty": "easy",
+          "category": "rtf",
+          "type": "scenario",
+          "scenario": "You need a quick summary of the pros and cons of microservices architecture for a team meeting. Write a prompt using the RTF framework — keep it concise with just Role, Task, and Format.",
+          "rubricWeights": { "rtfRole": 1, "rtfTask": 1.5, "rtfFormat": 1.5 },
+          "hints": ["Keep it short — RTF is the minimalist framework", "Choose a role that matches the expertise needed", "Be specific about the output format"],
+          "tags": ["rtf", "structured-framework", "minimalist"]
+        },
+        "scoringDimensions": [
+          { "key": "rtfRole", "label": "Role", "description": "Whether a relevant persona is assigned, even briefly.", "tip": "Did you assign a role that brings the right expertise to the task?" },
+          { "key": "rtfTask", "label": "Task", "description": "Whether the task is clear and specific in as few words as possible.", "tip": "Is the task unambiguous? Could you state it more precisely?" },
+          { "key": "rtfFormat", "label": "Format", "description": "Whether the desired output format or structure is specified.", "tip": "Did you say what the output should look like? (list, outline, paragraph, table)" }
+        ],
+        "keyReference": { "label": "Christian Bernecker — RTF Prompt Design Pattern", "url": "https://christianbernecker.medium.com/prompt-design-pattern-part-1-role-task-format-prompt-rtf-44297b8bd38e" },
+        "xpReward": 15
+      },
+      {
+        "id": "bab",
+        "title": "BAB Framework",
+        "techniqueNumber": 7,
+        "summary": "Before, After, Bridge — transformation storytelling for persuasive content.",
+        "theory": {
+          "definition": "BAB stands for Before (current problem/pain point), After (ideal transformed state), and Bridge (solution connecting the two). It's a classic direct-response copywriting formula adapted for prompt engineering — the same structure marketers have used for decades.",
+          "whenToUse": "Use BAB for persuasive content — cold emails, landing pages, product descriptions, sales copy. It's especially effective when introducing a product to someone unfamiliar with it, because it starts with their pain rather than your solution.",
+          "keyInsight": "BAB works because of empathy sequencing: you acknowledge the reader's current pain (Before), paint a vivid picture of life without that pain (After), then present your solution as the obvious connector (Bridge). The reader feels understood before being sold to."
+        },
+        "examplePrompt": "Before: Busy professionals struggle to find time to cook healthy meals after work.\nAfter: Imagine enjoying chef-prepared, nutritious meals delivered to your door every evening.\nBridge: Write a compelling email promoting a weekly meal subscription at $49/week that solves this.",
+        "exampleExplanation": "The Before establishes the pain point (no time to cook), the After paints the dream state (chef meals delivered), and the Bridge asks the AI to create content connecting the two. The model understands the emotional arc it needs to create.",
+        "practiceExercise": {
+          "id": "learn-bab-01",
+          "difficulty": "medium",
+          "category": "bab",
+          "type": "scenario",
+          "scenario": "You're writing a landing page for a project management tool aimed at freelancers who struggle with disorganized workflows. Write a prompt using the BAB framework — describe the Before pain, the After transformation, and the Bridge solution.",
+          "rubricWeights": { "babBefore": 1.5, "babAfter": 1.5, "babBridge": 1 },
+          "hints": ["Make the 'Before' vivid and relatable", "Paint a specific 'After' picture, not vague promises", "The 'Bridge' should connect the two naturally"],
+          "tags": ["bab", "structured-framework", "copywriting"]
+        },
+        "scoringDimensions": [
+          { "key": "babBefore", "label": "Before (Pain)", "description": "Whether the current problem or pain point is described vividly and relatably.", "tip": "Is the pain point specific and emotionally resonant? Would the reader think 'that's me'?" },
+          { "key": "babAfter", "label": "After (Dream)", "description": "Whether the ideal transformed state is painted as a concrete, desirable picture.", "tip": "Is the 'after' specific enough to visualize? Avoid vague promises like 'things will be better.'" },
+          { "key": "babBridge", "label": "Bridge (Solution)", "description": "Whether the bridge naturally connects the pain to the solution and asks for the right output.", "tip": "Does the bridge logically connect Before → After? Is the ask for the AI clear?" }
+        ],
+        "keyReference": { "label": "GMass — Before-After-Bridge Copywriting Guide", "url": "https://www.gmass.co/blog/before-after-bridge-copywriting/" },
+        "xpReward": 15
+      },
+      {
+        "id": "scqa",
+        "title": "SCQA Framework",
+        "techniqueNumber": 8,
+        "summary": "Situation, Complication, Question, Answer — the consultant's narrative structure.",
+        "theory": {
+          "definition": "SCQA stands for Situation (known facts/status quo), Complication (the disrupting challenge), Question (core question to answer), and Answer (solution/recommendation). Created by Barbara Minto, former McKinsey consultant, as part of her Pyramid Principle methodology.",
+          "whenToUse": "Use SCQA for business writing, executive summaries, consulting reports, presentations, and strategic communications. SCQA excels at creating logical problem-to-solution narratives that executives expect to see.",
+          "keyInsight": "SCQA forces you to separate the Situation (what IS true) from the Complication (what CHANGED). Most bad business prompts jumble these together. By splitting them, the AI understands both the baseline and the disruption, producing much sharper analysis."
+        },
+        "examplePrompt": "Situation: Our company has led the organic skincare market for 10 years with 15% annual growth.\nComplication: Three DTC competitors entered this year, and growth slowed to 3%.\nQuestion: How can we regain competitive advantage and return to double-digit growth?\nAnswer: Provide a strategic plan covering DTC channel development, influencer partnerships, and product innovation, with a 12-month timeline and quarterly milestones.",
+        "exampleExplanation": "The Situation establishes the baseline (market leader, 15% growth), the Complication introduces the disruption (new competitors, slowing growth), the Question frames the challenge, and the Answer directs the AI's response format. This is the structure McKinsey decks follow.",
+        "practiceExercise": {
+          "id": "learn-scqa-01",
+          "difficulty": "medium",
+          "category": "scqa",
+          "type": "scenario",
+          "scenario": "Your SaaS company's customer churn rate doubled over the last quarter. Write a prompt using the SCQA framework to get an AI to produce a retention strategy. Define the Situation, Complication, Question, and desired Answer format.",
+          "rubricWeights": { "scSituation": 1.5, "scComplication": 1.5, "scQuestion": 1, "scAnswer": 1 },
+          "hints": ["The Situation should include concrete baseline metrics", "The Complication should specify what changed", "Guide the Answer format with specifics (timeline, structure)"],
+          "tags": ["scqa", "structured-framework", "strategy"]
+        },
+        "scoringDimensions": [
+          { "key": "scSituation", "label": "Situation", "description": "Whether the baseline facts and status quo are established with concrete details.", "tip": "Did you state what WAS true with specific metrics or facts?" },
+          { "key": "scComplication", "label": "Complication", "description": "Whether the disruption or challenge is clearly separated from the situation.", "tip": "Did you specify what CHANGED? Is it distinct from the baseline situation?" },
+          { "key": "scQuestion", "label": "Question", "description": "Whether the core question to answer is explicitly framed.", "tip": "Is there a clear, answerable question that connects the complication to the desired output?" },
+          { "key": "scAnswer", "label": "Answer Direction", "description": "Whether the desired answer format, scope, or structure is guided.", "tip": "Did you direct the format of the answer? (timeline, structure, length, focus areas)" }
+        ],
+        "keyReference": { "label": "Barbara Minto — The Pyramid Principle (via Analytic Storytelling)", "url": "https://analytic-storytelling.com/scqa-what-is-it-how-does-it-work-and-how-can-it-help-me/" },
+        "xpReward": 15
+      },
+      {
+        "id": "crispe",
+        "title": "CRISPE Framework",
+        "techniqueNumber": 9,
+        "summary": "Capacity/Role, Insight, Statement, Personality, Experiment — iteration built in.",
+        "theory": {
+          "definition": "CRISPE stands for Capacity and Role (expertise to adopt), Insight (background context), Statement (specific task), Personality (tone/style), and Experiment (request multiple variations). Created by Matt Nigh and published on GitHub in 2023.",
+          "whenToUse": "Use CRISPE for tasks requiring depth and iteration — content creation with A/B variations, creative campaigns, recruitment communications, research exploration. The 'Experiment' component distinguishes CRISPE by explicitly requesting multiple approaches.",
+          "keyInsight": "The 'Experiment' component is a game-changer. Instead of getting one output and hoping it's good, you ask for 2-3 variations upfront. This gives you options to compare, combine, or iterate on — turning a single prompt into a mini brainstorming session."
+        },
+        "examplePrompt": "Capacity and Role: Act as an expert on machine learning frameworks.\nInsight: The audience is technical professionals tracking ML advancements.\nStatement: Write a comparison of TensorFlow, PyTorch, and JAX for production systems.\nPersonality: Technical but practical, not purely academic.\nExperiment: Provide three different angles for the article opening.",
+        "exampleExplanation": "CRISPE sets the expertise (ML frameworks expert), context (technical audience), task (framework comparison), voice (practical, not academic), and crucially asks for three variations of the opening. The model produces options rather than a single take.",
+        "practiceExercise": {
+          "id": "learn-crispe-01",
+          "difficulty": "medium",
+          "category": "crispe",
+          "type": "scenario",
+          "scenario": "You need email subject lines for a product launch campaign. Write a prompt using the CRISPE framework — set the Capacity/Role, provide Insight, state the task, define the Personality, and use the Experiment component to request multiple variations.",
+          "rubricWeights": { "crCapacity": 1, "crInsight": 1, "crStatement": 1, "crPersonality": 1, "crExperiment": 1.5 },
+          "hints": ["The Experiment component should ask for specific number of variations", "Give enough Insight for the model to understand the product and audience", "Define Personality to control the creative direction"],
+          "tags": ["crispe", "structured-framework", "creative"]
+        },
+        "scoringDimensions": [
+          { "key": "crCapacity", "label": "Capacity & Role", "description": "Whether a relevant expertise or persona is assigned.", "tip": "Did you define what expert hat the AI should wear?" },
+          { "key": "crInsight", "label": "Insight", "description": "Whether background context about the audience or situation is provided.", "tip": "Did you give the AI context about who this is for and why it matters?" },
+          { "key": "crStatement", "label": "Statement", "description": "Whether the specific task is clearly stated.", "tip": "Is the core ask unambiguous and specific?" },
+          { "key": "crPersonality", "label": "Personality", "description": "Whether the tone and style of the output is defined.", "tip": "Did you specify the voice? (e.g., 'witty', 'formal', 'conversational')" },
+          { "key": "crExperiment", "label": "Experiment", "description": "Whether the prompt requests multiple variations or approaches.", "tip": "Did you ask for 2+ variations? This is CRISPE's distinguishing feature." }
+        ],
+        "keyReference": { "label": "Matt Nigh — ChatGPT Free Prompt List (GitHub)", "url": "https://github.com/mattnigh/ChatGPT3-Free-Prompt-List" },
+        "xpReward": 15
+      },
+      {
+        "id": "create",
+        "title": "CREATE Framework",
+        "techniqueNumber": 10,
+        "summary": "Character, Request, Examples, Adjustments, Type, Extras — the educator's framework.",
+        "theory": {
+          "definition": "CREATE stands for Character (persona with aspirational qualities), Request (specific task), Examples (1-2 demonstrations), Adjustments (style/focus modifications), Type of output (format), and Extras (additional constraints). Created by Dave Birss for his LinkedIn Learning course in 2023.",
+          "whenToUse": "Use CREATE for instructional design, content creation requiring examples, academic assignments, and tasks needing precision and customization. The built-in Examples component makes CREATE uniquely suited for few-shot-enhanced structured prompting.",
+          "keyInsight": "CREATE is the only structured framework that bakes in few-shot examples as a first-class component. This means you get the structure of a framework AND the pattern-teaching power of few-shot prompting in one template."
+        },
+        "examplePrompt": "Character: You are an instructional designer with 7 years of experience in sociology education.\nRequest: Develop 2 interactive discussion activities analyzing core sociological theories.\nExamples: Activity 1 model — students debate reasons for rising US income inequality.\nAdjustments: Focus on engagement and critical thinking; avoid overly academic language.\nType of Output: Numbered list with activity descriptions, objectives, and discussion prompts.\nExtras: Each activity must fit within a 50-minute class period.",
+        "exampleExplanation": "CREATE combines role assignment (Character) with explicit examples, style adjustments, format specification, and constraints — all in one structured template. The Examples component shows the model what 'good' looks like before it generates its own.",
+        "practiceExercise": {
+          "id": "learn-create-01",
+          "difficulty": "medium",
+          "category": "create",
+          "type": "scenario",
+          "scenario": "You're designing a workshop on effective remote communication for a company. Write a prompt using the CREATE framework — define the Character, Request, provide an Example, set Adjustments, specify the Type of output, and add Extras.",
+          "rubricWeights": { "crChar": 1, "crRequest": 1, "crExamples": 1.5, "crAdjustments": 1, "crType": 1, "crExtras": 1 },
+          "hints": ["Include at least one Example to demonstrate the desired output", "Use Adjustments to fine-tune tone and focus", "Extras should add practical constraints (time, length, audience)"],
+          "tags": ["create", "structured-framework", "education"]
+        },
+        "scoringDimensions": [
+          { "key": "crChar", "label": "Character", "description": "Whether a persona with aspirational qualities is defined.", "tip": "Did you create a character with relevant experience and qualities?" },
+          { "key": "crRequest", "label": "Request", "description": "Whether the specific task is clearly stated.", "tip": "Is the request concrete and actionable?" },
+          { "key": "crExamples", "label": "Examples", "description": "Whether 1-2 demonstrations of desired output are provided.", "tip": "Did you include at least one example? This is CREATE's unique strength." },
+          { "key": "crAdjustments", "label": "Adjustments", "description": "Whether style, focus, or tone modifications are specified.", "tip": "Did you fine-tune the direction with specific dos/don'ts?" },
+          { "key": "crType", "label": "Type of Output", "description": "Whether the output format is defined.", "tip": "Did you specify the structure? (numbered list, table, narrative, etc.)" },
+          { "key": "crExtras", "label": "Extras", "description": "Whether additional constraints or requirements are included.", "tip": "Did you add practical boundaries? (time limits, word count, audience level)" }
+        ],
+        "keyReference": { "label": "Dave Birss — CREATE Framework (Georgia Tech / NYU SPS)", "url": "https://iac.gatech.edu/featured-news/2024/02/AI-prompt-engineering-ChatGPT" },
+        "xpReward": 15
+      }
+    ]
+  },
+  {
+    "id": "reasoning-techniques",
+    "title": "Reasoning Techniques",
+    "description": "Seven peer-reviewed techniques for complex reasoning, planning, and multi-step problem-solving. Each originates from a specific research paper.",
+    "icon": "🧠",
+    "color": "#f59e0b",
+    "lessons": [
+      {
+        "id": "chain-of-thought",
+        "title": "Chain-of-Thought Prompting",
+        "techniqueNumber": 11,
+        "summary": "Generate intermediate reasoning steps before the final answer — like showing your work.",
+        "theory": {
+          "definition": "Chain-of-Thought (CoT) prompting generates a series of intermediate reasoning steps before arriving at a final answer, mimicking human deliberative thinking. Two paradigms exist: few-shot CoT provides demonstrations including reasoning chains, while zero-shot CoT simply appends \"Let's think step by step.\"",
+          "whenToUse": "Use CoT for multi-step arithmetic/math reasoning, commonsense reasoning, symbolic reasoning, and any complex task requiring intermediate steps. Zero-shot CoT is task-agnostic and quick; few-shot CoT maximizes performance when good demonstrations are available.",
+          "keyInsight": "CoT changed everything because it showed that LLMs can reason much better when you simply ask them to show their work. The model doesn't get 'smarter' — it just uses its existing capabilities more effectively by decomposing problems into manageable steps."
+        },
+        "examplePrompt": "Q: Roger has 5 tennis balls. He buys 2 more cans of 3 balls each. How many does he have now?\nA: Roger started with 5 balls. 2 cans of 3 = 6 tennis balls. 5 + 6 = 11. The answer is 11.\n\nQ: The cafeteria had 23 apples. They used 20 for lunch and bought 6 more. How many do they have?\nA:",
+        "exampleExplanation": "The example demonstrates few-shot CoT: the first Q&A pair shows step-by-step reasoning (not just the answer). The model learns that it should break down the problem, show intermediate calculations, and then state the final answer. This pattern dramatically improves math accuracy.",
+        "practiceExercise": {
+          "id": "learn-cot-01",
+          "difficulty": "medium",
+          "category": "chain-of-thought",
+          "type": "scenario",
+          "scenario": "You need an AI to solve a multi-step logic puzzle: 'A store has a 25% off sale. If a jacket costs $80 and you have a $10 coupon (applied after the discount), how much do you pay?' Write a prompt that encourages chain-of-thought reasoning, either with a worked example or by explicitly asking for step-by-step thinking.",
+          "rubricWeights": { "cotElicitation": 1.5, "stepDecomposition": 1.5, "reasoningFormat": 1, "answerExtraction": 1 },
+          "hints": ["You can use few-shot CoT (show a worked example) or zero-shot CoT (say 'think step by step')", "Make sure the model knows to show intermediate steps, not just the final answer", "Specify the expected format for the reasoning chain"],
+          "tags": ["chain-of-thought", "reasoning", "math"]
+        },
+        "scoringDimensions": [
+          { "key": "cotElicitation", "label": "CoT Elicitation", "description": "Whether the prompt successfully triggers step-by-step reasoning (via examples or explicit instruction).", "tip": "Did you use 'think step by step', a worked example, or another clear CoT trigger?" },
+          { "key": "stepDecomposition", "label": "Step Decomposition", "description": "Whether the prompt guides the model to break the problem into intermediate steps.", "tip": "Does the prompt make clear that intermediate calculations/reasoning should be shown?" },
+          { "key": "reasoningFormat", "label": "Reasoning Format", "description": "Whether the expected format for the reasoning chain is defined.", "tip": "Did you show or specify how steps should be laid out? (numbered, labeled, etc.)" },
+          { "key": "answerExtraction", "label": "Answer Extraction", "description": "Whether the prompt ensures the final answer is clearly stated after reasoning.", "tip": "Is it clear the model should state a final answer after showing its work?" }
+        ],
+        "keyReference": { "label": "Wei et al. — Chain-of-Thought Prompting Elicits Reasoning (NeurIPS 2022)", "url": "https://arxiv.org/abs/2201.11903" },
+        "xpReward": 20
+      },
+      {
+        "id": "tree-of-thought",
+        "title": "Tree-of-Thought",
+        "techniqueNumber": 12,
+        "summary": "Explore multiple reasoning paths simultaneously and backtrack when needed.",
+        "theory": {
+          "definition": "Tree-of-Thought (ToT) generalizes CoT by maintaining a tree structure where each node is a 'thought' (coherent reasoning step). The model generates multiple candidate thoughts at each step, evaluates each for progress toward the solution, and backtracks when paths look unpromising. Inspired by dual-process theory from cognitive science.",
+          "whenToUse": "Use ToT for tasks requiring strategic lookahead, planning, or exploration — puzzle solving, creative writing with multiple narrative directions, constraint satisfaction problems. On the Game of 24, GPT-4 with CoT solved 4% of tasks; ToT achieved 74%.",
+          "keyInsight": "ToT's power comes from the evaluate-and-backtrack loop. Unlike CoT, which commits to a single reasoning path, ToT can explore three approaches in parallel, discard the one that's failing, and double down on the most promising path. It's brute-force reasoning, but it works."
+        },
+        "examplePrompt": "Imagine three different experts solving this problem.\nEach expert writes one step of their thinking, then shares it with the group.\nIf any expert realizes their approach is wrong, they leave.\nContinue until you have a solution.\n\nProblem: Use numbers 4, 5, 6, 10 to make 24 using +, -, *, /. Each number used once.",
+        "exampleExplanation": "This simplified ToT prompt creates three virtual 'experts' (reasoning paths). Each shares progress after one step, allowing evaluation. Failed paths are pruned ('they leave'). The model naturally explores diverse approaches — one might try multiplication first, another addition — and converges on the correct path.",
+        "practiceExercise": {
+          "id": "learn-tot-01",
+          "difficulty": "hard",
+          "category": "tree-of-thought",
+          "type": "scenario",
+          "scenario": "You need an AI to brainstorm and evaluate three different marketing taglines for a sustainable clothing brand. Write a prompt that uses the Tree-of-Thought approach: generate multiple candidates, evaluate each against criteria, and select the strongest option.",
+          "rubricWeights": { "totBranching": 1.5, "totEvaluation": 1.5, "totPruning": 1, "totConvergence": 1 },
+          "hints": ["Ask for multiple parallel approaches, not just one", "Include an evaluation step where the model assesses each candidate", "Define criteria for what makes a good tagline"],
+          "tags": ["tree-of-thought", "reasoning", "creative"]
+        },
+        "scoringDimensions": [
+          { "key": "totBranching", "label": "Branching", "description": "Whether the prompt asks for multiple parallel reasoning paths or candidates.", "tip": "Did you ask the model to generate 2+ distinct approaches in parallel?" },
+          { "key": "totEvaluation", "label": "Evaluation", "description": "Whether the prompt includes a step to assess each path against criteria.", "tip": "Did you ask the model to evaluate each option against specific criteria?" },
+          { "key": "totPruning", "label": "Pruning", "description": "Whether the prompt instructs the model to discard weak paths.", "tip": "Did you tell the model to drop approaches that aren't working?" },
+          { "key": "totConvergence", "label": "Convergence", "description": "Whether the prompt asks for a final selection or synthesis from the best path.", "tip": "Does the prompt lead to a single best answer or recommendation?" }
+        ],
+        "keyReference": { "label": "Yao et al. — Tree of Thoughts: Deliberate Problem Solving (NeurIPS 2023)", "url": "https://arxiv.org/abs/2305.10601" },
+        "xpReward": 20
+      },
+      {
+        "id": "self-consistency",
+        "title": "Self-Consistency",
+        "techniqueNumber": 13,
+        "summary": "Sample multiple reasoning paths and pick the majority answer for higher accuracy.",
+        "theory": {
+          "definition": "Self-Consistency replaces greedy decoding in CoT by sampling multiple diverse reasoning paths (using temperature > 0), extracting the final answer from each, and taking a majority vote. The intuition: complex problems admit multiple valid reasoning paths converging on the correct answer, while incorrect reasoning produces diverse errors that get outvoted.",
+          "whenToUse": "Use whenever CoT prompting is being used and accuracy matters more than cost/latency. Works best on tasks with clear, verifiable final answers (math, multiple choice, yes/no). Performance gains: +17.9% on GSM8K, +12.2% on AQuA over standard CoT.",
+          "keyInsight": "Self-Consistency exploits a deep insight: if you solve a math problem five different ways and get the same answer four times, that answer is probably right. Errors are random and diverse; correct answers converge. It's majority voting applied to AI reasoning."
+        },
+        "examplePrompt": "Solve this problem using three different approaches. For each approach, show your complete reasoning, then state your final answer. After all three, state which answer appeared most often as your final response.\n\nProblem: A train travels 120 miles in 2 hours. It then speeds up and covers the next 180 miles in 2 hours. What is the average speed for the entire trip?",
+        "exampleExplanation": "This prompt asks for three independent reasoning paths and a majority vote at the end. Each path might approach the problem differently (total distance/total time, weighted average, etc.), but they should converge on the correct answer. Disagreements signal that the model might be making errors.",
+        "practiceExercise": {
+          "id": "learn-sc-01",
+          "difficulty": "hard",
+          "category": "self-consistency",
+          "type": "scenario",
+          "scenario": "You need an AI to determine whether a given business decision is financially sound. The scenario: 'Should we invest $50K in a marketing campaign expected to generate $75K in revenue over 6 months, given a 15% cost of capital?' Write a prompt that uses self-consistency — ask for multiple independent analyses that converge on a recommendation.",
+          "rubricWeights": { "scMultiplePaths": 1.5, "scIndependence": 1, "scCompleteReasoning": 1, "scMajorityVote": 1.5 },
+          "hints": ["Ask the model to solve the problem multiple times with different approaches", "Request that each approach shows complete reasoning", "Ask for a final majority-vote answer"],
+          "tags": ["self-consistency", "reasoning", "finance"]
+        },
+        "scoringDimensions": [
+          { "key": "scMultiplePaths", "label": "Multiple Paths", "description": "Whether the prompt requests multiple distinct reasoning approaches.", "tip": "Did you ask for 3+ separate analyses using different methods?" },
+          { "key": "scIndependence", "label": "Path Independence", "description": "Whether each reasoning path is framed as independent from the others.", "tip": "Did you ask each approach to reason independently, not build on the previous one?" },
+          { "key": "scCompleteReasoning", "label": "Complete Reasoning", "description": "Whether each path is asked to show full reasoning and a clear final answer.", "tip": "Did you require each approach to show its work AND state a final answer?" },
+          { "key": "scMajorityVote", "label": "Majority Vote", "description": "Whether the prompt asks for a final aggregation step (majority vote or consensus).", "tip": "Did you ask the model to compare answers and select the most common one?" }
+        ],
+        "keyReference": { "label": "Wang et al. — Self-Consistency Improves CoT Reasoning (ICLR 2023)", "url": "https://arxiv.org/abs/2203.11171" },
+        "xpReward": 20
+      },
+      {
+        "id": "react",
+        "title": "ReAct Prompting",
+        "techniqueNumber": 14,
+        "summary": "Interleave thinking with actions — the foundation of AI agents.",
+        "theory": {
+          "definition": "ReAct synergizes reasoning traces (verbal chain-of-thought) with actions (interactions with external tools/environments) in an interleaved loop: Thought -> Action -> Observation -> Thought -> Action -> ... -> Final Answer. Reasoning traces help the model plan and handle exceptions; actions let it gather real-world information.",
+          "whenToUse": "Use ReAct for tasks requiring external information retrieval (fact-checking, multi-hop QA), interactive decision-making (web navigation), and building AI agents that use tools. ReAct is the foundational paradigm for modern agent frameworks — LangChain, LangGraph, and virtually all major agent architectures implement this loop.",
+          "keyInsight": "ReAct's brilliance is the interleaving. Pure reasoning (CoT) can hallucinate facts. Pure acting (tool use) lacks strategic planning. By alternating Thought-Action-Observation, the model can plan what information it needs, fetch it, then reason about what it learned — mimicking how a human researcher actually works."
+        },
+        "examplePrompt": "Answer questions using this format:\nThought: reasoning about what to do\nAction: Search[query] or Finish[answer]\nObservation: result of the action\n\nQuestion: What is the elevation range for the area the eastern sector of the Colorado orogeny extends into?\nThought 1: I need to find where the eastern sector of the Colorado orogeny extends.\nAction 1: Search[Colorado orogeny eastern sector]\nObservation 1: The eastern sector extends into the High Plains.\nThought 2: Now I need the elevation range of the High Plains.\nAction 2: Search[High Plains elevation range]",
+        "exampleExplanation": "The prompt establishes a Thought-Action-Observation loop with defined action tools (Search, Finish). Each Thought explains what the model needs next, each Action fetches it, and each Observation provides the result. This loop continues until the model has enough information to Finish with an answer.",
+        "practiceExercise": {
+          "id": "learn-react-01",
+          "difficulty": "hard",
+          "category": "react",
+          "type": "scenario",
+          "scenario": "Design a ReAct-style prompt for an AI assistant that can help users research competitors. The assistant should be able to use Search[query] to look up information and Compare[item1, item2] to analyze differences. Write a prompt that establishes this Thought-Action-Observation pattern with a sample question about comparing two CRM tools.",
+          "rubricWeights": { "reToolDef": 1.5, "reLoopFormat": 1.5, "reThoughtQuality": 1, "reInterleaving": 1 },
+          "hints": ["Define the available actions (tools) clearly", "Show at least one Thought-Action-Observation cycle as an example", "Make sure the format is consistent and parseable"],
+          "tags": ["react", "reasoning", "agents"]
+        },
+        "scoringDimensions": [
+          { "key": "reToolDef", "label": "Tool Definition", "description": "Whether the available actions/tools are clearly defined with syntax and purpose.", "tip": "Did you define what tools are available and how to invoke them? (e.g., Search[query])" },
+          { "key": "reLoopFormat", "label": "Loop Format", "description": "Whether the Thought-Action-Observation format is clearly established.", "tip": "Is the T-A-O cycle pattern shown clearly enough for the model to follow?" },
+          { "key": "reThoughtQuality", "label": "Thought Quality", "description": "Whether the example thoughts demonstrate strategic reasoning about what to do next.", "tip": "Do the example Thoughts explain WHY the next action is needed?" },
+          { "key": "reInterleaving", "label": "Interleaving", "description": "Whether reasoning and acting alternate properly rather than being batched.", "tip": "Does the prompt show alternation (think → act → observe → think) not batch all thoughts then all actions?" }
+        ],
+        "keyReference": { "label": "Yao et al. — ReAct: Synergizing Reasoning and Acting (ICLR 2023)", "url": "https://arxiv.org/abs/2210.03629" },
+        "xpReward": 20
+      },
+      {
+        "id": "reflexion",
+        "title": "Reflexion",
+        "techniqueNumber": 15,
+        "summary": "Let AI agents learn from their mistakes through verbal self-reflection.",
+        "theory": {
+          "definition": "Reflexion enables LLM agents to learn from trial-and-error through verbal self-reflection rather than weight updates. Three components work together: an Actor (generates actions), an Evaluator (scores outcomes), and a Self-Reflection model (generates verbal feedback stored in episodic memory). On subsequent attempts, the agent uses stored reflections to avoid repeating errors.",
+          "whenToUse": "Use Reflexion for agentic tasks requiring iterative improvement — code generation (achieved 91% pass@1 on HumanEval vs. 80% for GPT-4), sequential decision-making, multi-step reasoning. Requires clear success/failure signals and a multi-trial setting.",
+          "keyInsight": "Reflexion turns failures into learning material without retraining. Instead of just retrying, the agent writes down WHY it failed ('I forgot to handle the edge case for n=0'), then uses that reflection as context for the next attempt. It's rubber-duck debugging, automated."
+        },
+        "examplePrompt": "You attempted this task and received this feedback:\nTask: Write a function returning the nth Fibonacci number.\nYour code: [previous attempt]\nError: IndexError for n=0\n\nReflect on what went wrong and how to fix it in your next attempt. Then write the corrected version.",
+        "exampleExplanation": "This prompt shows the Reflexion pattern: present the previous attempt, the error/feedback, and ask the model to reflect before retrying. The reflection ('I failed to handle the base case') becomes explicit reasoning that guides the corrected version. Each iteration improves on the last.",
+        "practiceExercise": {
+          "id": "learn-reflexion-01",
+          "difficulty": "hard",
+          "category": "reflexion",
+          "type": "scenario",
+          "scenario": "An AI wrote a product description that was rejected by the marketing team for being 'too technical and not emotionally engaging.' Write a Reflexion-style prompt that presents the original attempt, the feedback, asks the AI to reflect on what went wrong, and then produce an improved version.",
+          "rubricWeights": { "rfPriorAttempt": 1, "rfFeedback": 1, "rfReflection": 1.5, "rfImprovement": 1.5 },
+          "hints": ["Include the original failed attempt (or describe it)", "Present the specific feedback/critique", "Ask the model to reflect on the failure BEFORE writing the improved version"],
+          "tags": ["reflexion", "reasoning", "iteration"]
+        },
+        "scoringDimensions": [
+          { "key": "rfPriorAttempt", "label": "Prior Attempt", "description": "Whether the previous attempt or its description is included as context.", "tip": "Did you include or describe the original failed output?" },
+          { "key": "rfFeedback", "label": "Feedback Signal", "description": "Whether specific feedback or error information is provided.", "tip": "Is the feedback specific? ('too technical' is better than 'bad')" },
+          { "key": "rfReflection", "label": "Reflection Step", "description": "Whether the prompt explicitly asks for verbal reflection BEFORE the retry.", "tip": "Did you ask the model to analyze what went wrong before attempting the fix?" },
+          { "key": "rfImprovement", "label": "Improvement Direction", "description": "Whether the prompt guides the retry to address the specific feedback.", "tip": "Is it clear the next attempt should specifically fix the identified issues?" }
+        ],
+        "keyReference": { "label": "Shinn et al. — Reflexion: Language Agents with Verbal Reinforcement Learning (NeurIPS 2023)", "url": "https://arxiv.org/abs/2303.11366" },
+        "xpReward": 20
+      },
+      {
+        "id": "graph-of-thought",
+        "title": "Graph-of-Thought",
+        "techniqueNumber": 16,
+        "summary": "Model reasoning as a graph — split, merge, and refine thoughts in any direction.",
+        "theory": {
+          "definition": "Graph-of-Thought (GoT) models LLM-generated information as an arbitrary graph where thoughts are vertices and dependencies are edges. This generalizes beyond CoT (linear chain) and ToT (tree) by enabling aggregation (combining thoughts), refinement (feedback loops), splitting, and merging of reasoning paths.",
+          "whenToUse": "Use GoT for tasks naturally decomposable into subtasks that can be solved independently and merged — sorting, set operations, document merging, complex analyses. GoT improves sorting quality by ~62% over ToT while reducing costs by >31%. More complex to implement; reserve for tasks where non-linear reasoning provides clear benefit.",
+          "keyInsight": "GoT's breakthrough is that real-world reasoning isn't linear (CoT) or branching (ToT) — it's a graph. Sometimes you need to split a problem, solve pieces in parallel, merge results, then refine. GoT lets the model reason the way problems actually work, not the way text happens to be sequential."
+        },
+        "examplePrompt": "Phase 1 — Split: Split this list of 64 numbers into 8 sublists of 8.\nPhase 2 — Sort (parallel): Sort each sublist in ascending order.\nPhase 3 — Merge: Merge these two sorted lists into one sorted list.\nPhase 4 — Verify: Check if this list is correctly sorted and contains all original numbers.",
+        "exampleExplanation": "This example shows GoT applied to sorting: the task splits into parallel subtasks (sorting sublists), which are then merged (combining sorted lists), with a verification loop. The graph structure — split, parallel process, merge, verify — handles this more efficiently than a single linear reasoning chain.",
+        "practiceExercise": {
+          "id": "learn-got-01",
+          "difficulty": "hard",
+          "category": "graph-of-thought",
+          "type": "scenario",
+          "scenario": "You need an AI to produce a comprehensive market analysis by combining three separate research angles: competitor pricing, customer sentiment, and industry trends. Write a prompt that uses a Graph-of-Thought approach — split the analysis into independent subtasks, process them in parallel, then merge into a unified report.",
+          "rubricWeights": { "gotSplit": 1.5, "gotParallel": 1, "gotMerge": 1.5, "gotVerify": 1 },
+          "hints": ["Explicitly define the split phase (independent subtasks)", "Show how subtask results should be merged", "Consider adding a verification/refinement step at the end"],
+          "tags": ["graph-of-thought", "reasoning", "analysis"]
+        },
+        "scoringDimensions": [
+          { "key": "gotSplit", "label": "Splitting", "description": "Whether the prompt decomposes the problem into independent subtasks.", "tip": "Did you clearly define separate subtasks that can be worked on independently?" },
+          { "key": "gotParallel", "label": "Parallel Processing", "description": "Whether subtasks are framed as independent and parallelizable.", "tip": "Are the subtasks truly independent, or does one depend on another's output?" },
+          { "key": "gotMerge", "label": "Merging", "description": "Whether the prompt defines how subtask results should be combined into a unified output.", "tip": "Did you explain how the separate results should be synthesized together?" },
+          { "key": "gotVerify", "label": "Verification", "description": "Whether a refinement or verification step checks the merged output.", "tip": "Did you include a step to verify consistency or quality of the merged result?" }
+        ],
+        "keyReference": { "label": "Besta et al. — Graph of Thoughts: Solving Elaborate Problems (AAAI 2024)", "url": "https://arxiv.org/abs/2308.09687" },
+        "xpReward": 20
+      },
+      {
+        "id": "meta-prompting",
+        "title": "Meta-Prompting & APE",
+        "techniqueNumber": 17,
+        "summary": "Use AI to generate, evaluate, and optimize prompts — automating the prompt engineer.",
+        "theory": {
+          "definition": "This category encompasses Automatic Prompt Engineer (APE), which uses an LLM to generate candidate instructions and selects the best one, and Meta-Prompting, which transforms a single LLM into a conductor that breaks tasks into subtasks and delegates them to specialized 'expert' instances. OPRO uses LLMs as optimizers to iteratively improve prompts.",
+          "whenToUse": "Use APE when optimizing instructions for a specific task at scale. Use Meta-Prompting for complex tasks requiring diverse expertise orchestrated by a single model. OPRO outperforms human-crafted prompts by up to 8% on GSM8K and 50% on Big-Bench Hard.",
+          "keyInsight": "Meta-prompting is recursive: you use prompts to create better prompts. Instead of manually iterating, you ask the AI 'What instruction would produce this input-output mapping?' — letting it reverse-engineer the optimal prompt. It's prompt engineering for people who want to stop prompt engineering."
+        },
+        "examplePrompt": "I gave a friend an instruction and input-output examples. Here are the pairs:\nInput: \"happy\" -> Output: \"sad\"\nInput: \"hot\" -> Output: \"cold\"\nInput: \"big\" -> Output: \"small\"\n\nThe instruction was:",
+        "exampleExplanation": "This APE-style prompt asks the model to infer what instruction would produce the given input-output pairs. The model generates candidates like 'Write the antonym of the input word.' This reverse-engineering approach automates prompt discovery — especially powerful when you have examples of desired behavior but can't articulate the rule.",
+        "practiceExercise": {
+          "id": "learn-meta-01",
+          "difficulty": "hard",
+          "category": "meta-prompting",
+          "type": "scenario",
+          "scenario": "You have a customer support chatbot that performs inconsistently. You have 5 examples of ideal responses. Write an APE-style prompt that shows the AI these input-output examples and asks it to generate the instruction/system prompt that would consistently produce such responses.",
+          "rubricWeights": { "mpExamples": 1.5, "mpInference": 1.5, "mpCandidates": 1, "mpEvaluation": 1 },
+          "hints": ["Provide clear input-output example pairs", "Ask the model to infer the underlying instruction", "Request multiple candidate instructions so you can pick the best"],
+          "tags": ["meta-prompting", "ape", "reasoning"]
+        },
+        "scoringDimensions": [
+          { "key": "mpExamples", "label": "Example Pairs", "description": "Whether clear input-output demonstration pairs are provided for the AI to reverse-engineer.", "tip": "Did you include enough diverse examples for the AI to infer the pattern?" },
+          { "key": "mpInference", "label": "Inference Ask", "description": "Whether the prompt clearly asks the model to infer/generate the underlying instruction.", "tip": "Did you ask the model to figure out what instruction produces these examples?" },
+          { "key": "mpCandidates", "label": "Multiple Candidates", "description": "Whether the prompt requests multiple candidate instructions for comparison.", "tip": "Did you ask for 2+ candidate instructions to compare?" },
+          { "key": "mpEvaluation", "label": "Evaluation Criteria", "description": "Whether criteria for selecting the best candidate instruction are defined.", "tip": "Did you specify how to judge which generated instruction is best?" }
+        ],
+        "keyReference": { "label": "Zhou et al. — Large Language Models Are Human-Level Prompt Engineers (ICLR 2023)", "url": "https://arxiv.org/abs/2211.01910" },
+        "xpReward": 20
+      }
+    ]
+  },
+  {
+    "id": "composition",
+    "title": "Composition & Workflows",
+    "description": "Build complex multi-step workflows by chaining prompts together. These techniques teach you to decompose hard problems into manageable pipelines.",
+    "icon": "🔗",
+    "color": "#ec4899",
+    "lessons": [
+      {
+        "id": "prompt-chaining",
+        "title": "Prompt Chaining",
+        "techniqueNumber": 18,
+        "summary": "Break a complex task into a pipeline where each prompt processes the previous output.",
+        "theory": {
+          "definition": "Prompt chaining breaks a complex task into a sequence of focused steps, where each LLM call processes the output of the previous one. Programmatic quality 'gates' can be inserted between steps to validate intermediate results before proceeding. This trades latency for accuracy by making each individual call simpler.",
+          "whenToUse": "Use prompt chaining for tasks that decompose into fixed, sequential subtasks — document QA (extract -> synthesize), content creation (outline -> draft -> refine -> translate), multi-step analysis. Anthropic's 'Building Effective Agents' guide identifies prompt chaining as one of five core agentic workflow patterns.",
+          "keyInsight": "Prompt chaining works because smaller, focused tasks produce better results than one giant prompt. Think of it like functions in programming — each does one thing well, and you compose them into a pipeline. A chain of three simple prompts almost always outperforms one complex prompt."
+        },
+        "examplePrompt": "Prompt 1 (Extract): \"From this document, extract all quotes relevant to 'causes of climate change.'\"\n    [output: extracted quotes]\nPrompt 2 (Synthesize): \"Using only these quotes, compose a comprehensive answer about climate change causes.\"\n    [output: draft answer]\nPrompt 3 (Validate): \"Review this answer against the source quotes. Flag unsupported claims.\"",
+        "exampleExplanation": "This three-step chain decomposes document QA into extract, synthesize, and validate. Each step is simple and focused. The quality gate between steps 2 and 3 catches hallucinations — the validator only has the original quotes to check against. No single prompt could do all three this reliably.",
+        "practiceExercise": {
+          "id": "learn-chain-01",
+          "difficulty": "hard",
+          "category": "prompt-chaining",
+          "type": "scenario",
+          "scenario": "You need an AI to create a polished blog post from rough meeting notes. Design a prompt chain with at least 3 steps (e.g., extract key points -> draft post -> refine and polish). Write out each prompt in the chain and explain how each step's output feeds into the next.",
+          "rubricWeights": { "pcDecomposition": 1.5, "pcDataFlow": 1.5, "pcStepFocus": 1, "pcQualityGates": 1 },
+          "hints": ["Define at least 3 distinct steps in your chain", "Show how the output of each step feeds into the next", "Consider adding a quality gate or validation step"],
+          "tags": ["prompt-chaining", "composition", "workflows"]
+        },
+        "scoringDimensions": [
+          { "key": "pcDecomposition", "label": "Task Decomposition", "description": "Whether the complex task is broken into distinct, focused steps.", "tip": "Did you break the task into 3+ clear steps, each doing one thing?" },
+          { "key": "pcDataFlow", "label": "Data Flow", "description": "Whether it's clear how each step's output feeds into the next step's input.", "tip": "Is the handoff between steps explicit? Does each step know what input it receives?" },
+          { "key": "pcStepFocus", "label": "Step Focus", "description": "Whether each individual step/prompt is focused on a single sub-task.", "tip": "Is each step simple and focused, or are you cramming multiple tasks into one?" },
+          { "key": "pcQualityGates", "label": "Quality Gates", "description": "Whether validation or quality checks are included between steps.", "tip": "Did you include a verification or validation step to catch errors mid-chain?" }
+        ],
+        "keyReference": { "label": "Anthropic — Building Effective Agents (Dec 2024)", "url": "https://www.anthropic.com/research/building-effective-agents" },
+        "xpReward": 25
+      },
+      {
+        "id": "least-to-most",
+        "title": "Least-to-Most Prompting",
+        "techniqueNumber": 19,
+        "summary": "Decompose hard problems into subproblems, solve from easiest to hardest, building on each answer.",
+        "theory": {
+          "definition": "Least-to-Most is a two-stage strategy addressing CoT's easy-to-hard generalization limitation. Stage 1 (decomposition): the LLM breaks a complex problem into subproblems ordered from easiest to hardest. Stage 2 (sequential solving): subproblems are solved in order, with each solution building on previous answers.",
+          "whenToUse": "Use Least-to-Most for tasks requiring compositional generalization, symbolic manipulation, and math reasoning with varying complexity. On the SCAN benchmark it achieved 99.7% accuracy with 14 exemplars vs. 16% for CoT. Best when problems have a natural hierarchical decomposition structure.",
+          "keyInsight": "Least-to-Most solves the #1 limitation of CoT: CoT fails when test problems are harder than the demonstrations. Least-to-Most succeeds because it builds up incrementally — each solved subproblem becomes context for the next, harder one. The model teaches itself as it goes."
+        },
+        "examplePrompt": "Stage 1 — Decomposition:\nQ: \"Amy had 5 apples. She gave 2 to Bob, then bought 3 times what she had left. How many now?\"\nWhat subquestions do we need to answer first?\n1. How many after giving 2 to Bob?\n2. How many after buying 3x the remainder?\n\nStage 2 — Sequential solving:\nQ1: Amy had 5, gave away 2 -> 5 - 2 = 3 apples.\nQ2: She bought 3 x 3 = 9 more -> 3 + 9 = 12 apples. Final answer: 12.",
+        "exampleExplanation": "First the problem is decomposed into ordered subquestions (easiest first). Then each is solved sequentially, with each answer feeding into the next. The model never has to tackle the full complexity at once — it builds understanding incrementally, like climbing a ladder.",
+        "practiceExercise": {
+          "id": "learn-l2m-01",
+          "difficulty": "hard",
+          "category": "least-to-most",
+          "type": "scenario",
+          "scenario": "A user asks: 'Plan a 3-day team offsite for 20 people in Colorado with a $15,000 budget, including lodging, activities, and meals.' Write a Least-to-Most prompt that first asks the AI to decompose this into ordered subproblems (budget per category, lodging options, etc.), then solves them from simplest to most complex.",
+          "rubricWeights": { "l2mDecomposition": 1.5, "l2mOrdering": 1.5, "l2mBuilding": 1, "l2mSynthesis": 1 },
+          "hints": ["Stage 1: Ask the model to list subproblems from easiest to hardest", "Stage 2: Solve each subproblem in order, referencing previous answers", "Make sure later subproblems build on earlier answers"],
+          "tags": ["least-to-most", "composition", "planning"]
+        },
+        "scoringDimensions": [
+          { "key": "l2mDecomposition", "label": "Decomposition", "description": "Whether the prompt asks the model to break the problem into subproblems.", "tip": "Did you explicitly ask the model to list the subproblems before solving?" },
+          { "key": "l2mOrdering", "label": "Easy-to-Hard Ordering", "description": "Whether subproblems are ordered from simplest to most complex.", "tip": "Did you ask for subproblems ordered from easiest to hardest?" },
+          { "key": "l2mBuilding", "label": "Incremental Building", "description": "Whether each subproblem's solution builds on previous answers.", "tip": "Does each step reference and build on the answers from earlier steps?" },
+          { "key": "l2mSynthesis", "label": "Final Synthesis", "description": "Whether the prompt asks for a final combined answer from all subproblem solutions.", "tip": "Did you ask for a final synthesis that combines all the sub-answers?" }
+        ],
+        "keyReference": { "label": "Zhou et al. — Least-to-Most Prompting Enables Complex Reasoning (ICLR 2023)", "url": "https://arxiv.org/abs/2205.10625" },
+        "xpReward": 25
+      }
+    ]
+  }
+]
