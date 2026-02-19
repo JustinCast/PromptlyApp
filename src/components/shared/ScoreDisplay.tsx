@@ -52,7 +52,7 @@ export function ScoreDisplay({
         <motion.span>{rounded}</motion.span>
       </motion.span>
       {showLabel && (
-        <span className="text-text-muted text-sm font-mono">{label}</span>
+        <span className="text-text-muted text-base font-mono">{label}</span>
       )}
     </div>
   );

@@ -22,7 +22,7 @@ export function ProgressBar({
   return (
     <div className="w-full">
       {showLabel && (
-        <div className="mb-1 flex justify-between text-xs">
+        <div className="mb-1 flex justify-between text-sm">
           <span className="text-text-secondary">{value}</span>
           <span className="text-text-muted">/ {max}</span>
         </div>

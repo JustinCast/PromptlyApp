@@ -85,31 +85,31 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
     >
       {/* Type badge */}
       <div className="flex items-center gap-2">
-        <span className={`text-xs font-semibold uppercase tracking-wider ${typeInfo.color}`}>
+        <span className={`text-sm font-semibold uppercase tracking-wider ${typeInfo.color}`}>
           {typeInfo.label}
         </span>
-        <span className="text-xs text-text-muted">•</span>
-        <span className="text-xs text-text-muted capitalize">{exercise.category.replace('-', ' ')}</span>
+        <span className="text-sm text-text-muted">•</span>
+        <span className="text-sm text-text-muted capitalize">{exercise.category.replace('-', ' ')}</span>
       </div>
 
       {/* Scenario card */}
       <div className="rounded-xl border border-border bg-bg-card p-4 sm:p-5">
-        <p className="text-sm leading-relaxed text-text-primary sm:text-base">
+        <p className="text-base leading-relaxed text-text-primary sm:text-lg">
           {exercise.scenario}
         </p>
 
         {/* Flawed prompt for debug type */}
         {exercise.type === 'debug' && exercise.flawedPrompt && (
           <div className="mt-4 rounded-lg border border-score-orange/20 bg-score-orange/5 p-3">
-            <div className="mb-1 text-xs font-semibold text-score-orange">Original Prompt:</div>
-            <p className="font-mono text-xs text-text-secondary sm:text-sm">{exercise.flawedPrompt}</p>
+            <div className="mb-1 text-sm font-semibold text-score-orange">Original Prompt:</div>
+            <p className="font-mono text-sm text-text-secondary sm:text-base">{exercise.flawedPrompt}</p>
           </div>
         )}
 
         {/* Constraint for constraint type */}
         {exercise.type === 'constraint' && exercise.constraint && (
           <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-purple/20 bg-purple/5 px-3 py-1.5">
-            <span className="text-xs font-semibold text-purple">{exercise.constraint}</span>
+            <span className="text-sm font-semibold text-purple">{exercise.constraint}</span>
           </div>
         )}
 
@@ -126,10 +126,10 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
                     : 'border-border bg-bg-card-alt hover:border-border-hover'
                 }`}
               >
-                <span className="mb-1 block text-xs font-semibold text-text-muted">
+                <span className="mb-1 block text-sm font-semibold text-text-muted">
                   Option {option}
                 </span>
-                <p className="text-sm text-text-primary">
+                <p className="text-base text-text-primary">
                   {option === 'A' ? exercise.optionA : exercise.optionB}
                 </p>
               </button>
@@ -144,12 +144,12 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
       {/* Hints */}
       {exercise.hints && exercise.hints.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer text-xs text-text-muted hover:text-text-secondary">
+          <summary className="cursor-pointer text-sm text-text-muted hover:text-text-secondary">
             💡 Show hints
           </summary>
           <ul className="mt-2 space-y-1 pl-4">
             {exercise.hints.map((hint, i) => (
-              <li key={i} className="list-disc text-xs text-text-muted">{hint}</li>
+              <li key={i} className="list-disc text-sm text-text-muted">{hint}</li>
             ))}
           </ul>
         </details>
@@ -158,7 +158,7 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
       {/* Input area */}
       {exercise.type === 'comparison' ? (
         <div>
-          <label className="mb-1 block text-xs font-medium text-text-muted">
+          <label className="mb-1 block text-sm font-medium text-text-muted">
             Explain why your choice is better:
           </label>
           <textarea
@@ -166,7 +166,7 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
             value={explanation}
             onChange={(e) => setExplanation(e.target.value)}
             placeholder="Explain what makes the better prompt more effective..."
-            className="min-h-[100px] w-full resize-y rounded-xl border border-border bg-bg-input p-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+            className="min-h-[100px] w-full resize-y rounded-xl border border-border bg-bg-input p-3 text-base text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
             disabled={isScoring}
           />
         </div>
@@ -174,14 +174,14 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
         <div className="space-y-3">
           {frameworkDimensions.map((dim) => (
             <div key={dim.key}>
-              <label className="mb-1 block text-xs font-semibold text-text-secondary">
+              <label className="mb-1 block text-sm font-semibold text-text-secondary">
                 {dim.label}
               </label>
               <textarea
                 value={frameworkInputs[dim.key] || ''}
                 onChange={(e) => setFrameworkInputs(prev => ({ ...prev, [dim.key]: e.target.value }))}
                 placeholder={`Write the ${dim.label.toLowerCase()} portion of your prompt...`}
-                className="min-h-[60px] w-full resize-y rounded-xl border border-border bg-bg-input p-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+                className="min-h-[60px] w-full resize-y rounded-xl border border-border bg-bg-input p-3 text-base text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
                 disabled={isScoring}
               />
             </div>
@@ -198,10 +198,10 @@ export function ExerciseCard({ exercise, framework, isScoring, onSubmit }: Exerc
                 ? 'Write your improved version of the prompt...'
                 : 'Write your prompt here...'
             }
-            className="min-h-[140px] w-full resize-y rounded-xl border border-border bg-bg-input p-4 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none sm:text-base"
+            className="min-h-[140px] w-full resize-y rounded-xl border border-border bg-bg-input p-4 text-base text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none sm:text-lg"
             disabled={isScoring}
           />
-          <div className="mt-1 flex justify-between text-xs text-text-muted">
+          <div className="mt-1 flex justify-between text-sm text-text-muted">
             <span className={isOverLimit ? 'text-score-red font-semibold' : ''}>
               {wordCount} word{wordCount !== 1 ? 's' : ''}
               {exercise.wordLimit && ` / ${exercise.wordLimit} max`}

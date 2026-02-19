@@ -25,8 +25,8 @@ const variantStyles: Record<ButtonVariant, string> = {
 
 const sizeStyles: Record<ButtonSize, string> = {
   sm: 'px-3 py-1.5 text-sm rounded-lg',
-  md: 'px-5 py-2.5 text-sm rounded-xl',
-  lg: 'px-8 py-3.5 text-base rounded-xl',
+  md: 'px-5 py-2.5 text-base rounded-xl',
+  lg: 'px-8 py-3.5 text-lg rounded-xl',
 };
 
 export function Button({

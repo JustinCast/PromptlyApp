@@ -141,7 +141,7 @@ export function PlayPage() {
       {/* Progress bar */}
       <div className="mb-6">
         <div className="mb-2 flex items-center justify-between">
-          <span className="font-mono text-sm text-text-secondary">
+          <span className="font-mono text-base text-text-secondary">
             {exerciseNumber} of {totalExercises}
           </span>
           <button
@@ -149,7 +149,7 @@ export function PlayPage() {
               dispatch({ type: 'CLEAR_CURRENT_SET' });
               navigate('/');
             }}
-            className="text-xs text-text-muted hover:text-text-secondary"
+            className="text-sm text-text-muted hover:text-text-secondary"
           >
             Quit
           </button>

@@ -37,7 +37,7 @@ export function AchievementsPage() {
     >
       <div>
         <h1 className="font-display text-2xl font-bold">Achievements</h1>
-        <p className="mt-1 text-sm text-text-secondary">
+        <p className="mt-1 text-base text-text-secondary">
           {unlockedIds.length} of {visible.length} unlocked
         </p>
       </div>
@@ -90,13 +90,13 @@ function BadgeCard({
       }`}
     >
       <div className="text-2xl">{unlocked ? badge.icon : '🔒'}</div>
-      <div className="mt-2 text-sm font-semibold">
+      <div className="mt-2 text-base font-semibold">
         {unlocked || !badge.isHidden ? badge.title : '???'}
       </div>
-      <div className="mt-0.5 text-xs text-text-muted">
+      <div className="mt-0.5 text-sm text-text-muted">
         {unlocked || !badge.isHidden ? badge.description : 'Hidden achievement'}
       </div>
-      <div className={`mt-2 text-xs font-medium uppercase ${RARITY_LABEL_STYLES[badge.rarity]}`}>
+      <div className={`mt-2 text-sm font-medium uppercase ${RARITY_LABEL_STYLES[badge.rarity]}`}>
         {badge.rarity}
       </div>
     </motion.div>

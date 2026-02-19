@@ -42,14 +42,14 @@ export function ScoreReveal({ result, exercise, userPrompt, xpEarned, isLastExer
         transition={{ delay: 0.1 }}
         className="rounded-xl border border-border bg-bg-card p-4"
       >
-        <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
+        <h3 className="mb-2 text-sm font-medium uppercase tracking-wider text-text-muted">
           Exercise
         </h3>
-        <p className="text-sm leading-relaxed text-text-secondary">
+        <p className="text-base leading-relaxed text-text-secondary">
           {exercise.scenario}
         </p>
         {exercise.constraint && (
-          <span className="mt-2 inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
+          <span className="mt-2 inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-sm font-medium text-accent">
             {exercise.constraint}
           </span>
         )}
@@ -62,10 +62,10 @@ export function ScoreReveal({ result, exercise, userPrompt, xpEarned, isLastExer
         transition={{ delay: 0.2 }}
         className="rounded-xl border border-border bg-bg-card p-4"
       >
-        <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
+        <h3 className="mb-2 text-sm font-medium uppercase tracking-wider text-text-muted">
           Your Prompt
         </h3>
-        <p className="whitespace-pre-wrap font-mono text-sm leading-relaxed text-text-secondary">
+        <p className="whitespace-pre-wrap font-mono text-base leading-relaxed text-text-secondary">
           {userPrompt}
         </p>
       </motion.div>
@@ -79,7 +79,7 @@ export function ScoreReveal({ result, exercise, userPrompt, xpEarned, isLastExer
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.8 }}
-              className="mt-1 text-xs text-accent"
+              className="mt-1 text-sm text-accent"
             >
               +{xpEarned} XP
             </motion.div>
@@ -102,7 +102,7 @@ export function ScoreReveal({ result, exercise, userPrompt, xpEarned, isLastExer
                 onMouseEnter={() => setHoveredDimension(dim.key)}
                 onMouseLeave={() => setHoveredDimension(null)}
               >
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-1 text-text-secondary transition-colors group-hover:text-text-primary">
                     {dim.label}
                     <svg className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-60" viewBox="0 0 16 16" fill="currentColor">
@@ -136,12 +136,12 @@ export function ScoreReveal({ result, exercise, userPrompt, xpEarned, isLastExer
               className="overflow-hidden"
             >
               <div className="rounded-lg border border-white/20 bg-white p-3">
-                <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-accent">
+                <div className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-accent">
                   <span>💡</span>
                   <span className="capitalize">{hoveredDimension}</span>
                   <span className="font-normal text-neutral-500">— How to improve</span>
                 </div>
-                <p className="text-sm leading-relaxed text-neutral-800">
+                <p className="text-base leading-relaxed text-neutral-800">
                   {tips[hoveredDimension] || `Try improving the ${hoveredDimension} dimension of your prompt.`}
                 </p>
               </div>
@@ -157,7 +157,7 @@ export function ScoreReveal({ result, exercise, userPrompt, xpEarned, isLastExer
         transition={{ delay: 1.2 }}
         className="rounded-xl border border-border bg-bg-card-alt p-4"
       >
-        <p className="text-sm text-text-secondary">{result.feedback}</p>
+        <p className="text-base text-text-secondary">{result.feedback}</p>
       </motion.div>
 
       {/* Next button */}
@@ -168,7 +168,7 @@ export function ScoreReveal({ result, exercise, userPrompt, xpEarned, isLastExer
       >
         <button
           onClick={onNext}
-          className="w-full rounded-xl bg-accent/10 py-3 text-sm font-medium text-accent transition-colors hover:bg-accent/20"
+          className="w-full rounded-xl bg-accent/10 py-3 text-base font-medium text-accent transition-colors hover:bg-accent/20"
         >
           {isLastExercise ? 'View Results →' : 'Next Exercise →'}
         </button>

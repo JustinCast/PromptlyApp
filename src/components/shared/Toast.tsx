@@ -57,7 +57,7 @@ function ToastItem({ toast, onRemove }: { toast: ToastData; onRemove: (id: strin
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -10, scale: 0.95 }}
-      className="flex items-center gap-2 rounded-xl border border-border bg-bg-card px-4 py-3 text-sm shadow-lg"
+      className="flex items-center gap-2 rounded-xl border border-border bg-bg-card px-4 py-3 text-base shadow-lg"
     >
       {toast.icon && <span className="text-lg">{toast.icon}</span>}
       <span className="text-text-primary">{toast.message}</span>

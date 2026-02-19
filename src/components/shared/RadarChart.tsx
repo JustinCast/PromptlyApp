@@ -117,10 +117,10 @@ export function RadarChart({ scores, labels, size = 200, animated = true }: Rada
           y={l.y}
           textAnchor="middle"
           dominantBaseline="middle"
-          className="fill-text-secondary font-body text-xs"
+          className="fill-text-secondary font-body text-sm"
         >
           {l.label}
-          <tspan x={l.x} dy="14" className="fill-text-primary font-mono text-xs font-semibold">
+          <tspan x={l.x} dy="14" className="fill-text-primary font-mono text-sm font-semibold">
             {scores[l.key] || 0}/10
           </tspan>
         </text>

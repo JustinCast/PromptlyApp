@@ -154,10 +154,10 @@ export function ResultsPage() {
                 transition={{ delay: 1 }}
                 className="mt-2 space-y-1"
               >
-                <div className="font-mono text-sm text-accent">
+                <div className="font-mono text-base text-accent">
                   +{lastSet.totalXP} XP earned
                 </div>
-                <div className="text-xs text-text-muted">
+                <div className="text-sm text-text-muted">
                   {rank.title} &bull; Level {rank.level}
                 </div>
               </motion.div>
@@ -211,21 +211,21 @@ export function ResultsPage() {
                     {/* Exercise header with score */}
                     <div className="flex items-center justify-between border-b border-border p-4">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-bg-card-alt font-mono text-sm font-bold">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-bg-card-alt font-mono text-base font-bold">
                           {index + 1}
                         </span>
                         <div>
-                          <div className="text-sm font-semibold capitalize">
+                          <div className="text-base font-semibold capitalize">
                             {exercise?.category.replace('-', ' ') || 'Exercise'}
                           </div>
-                          <div className="text-xs text-text-muted capitalize">
+                          <div className="text-sm text-text-muted capitalize">
                             {exercise?.type || 'scenario'}
                           </div>
                         </div>
                       </div>
                       <span className={`font-mono text-2xl font-bold ${getScoreColorClass(result.scoring.overall)}`}>
                         {result.scoring.overall}
-                        <span className="text-sm text-text-muted">/100</span>
+                        <span className="text-base text-text-muted">/100</span>
                       </span>
                     </div>
 
@@ -233,10 +233,10 @@ export function ResultsPage() {
                       {/* Scenario reminder */}
                       {exercise && (
                         <div>
-                          <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                          <h4 className="mb-1.5 text-sm font-semibold uppercase tracking-wider text-text-muted">
                             Scenario
                           </h4>
-                          <p className="text-sm leading-relaxed text-text-secondary">
+                          <p className="text-base leading-relaxed text-text-secondary">
                             {exercise.scenario}
                           </p>
                         </div>
@@ -244,13 +244,13 @@ export function ResultsPage() {
 
                       {/* Dimension bars */}
                       <div>
-                        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                        <h4 className="mb-2 text-sm font-semibold uppercase tracking-wider text-text-muted">
                           Score Breakdown
                         </h4>
                         <div className="grid grid-cols-2 gap-2">
                           {Object.entries(result.scoring.scores).map(([key, val]) => (
                             <div key={key} className="rounded-lg bg-bg-card-alt p-2.5">
-                              <div className="mb-1 flex items-center justify-between text-xs">
+                              <div className="mb-1 flex items-center justify-between text-sm">
                                 <span className="capitalize text-text-secondary">{key}</span>
                                 <span className={`font-mono font-semibold ${getScoreColorClass(val * 10)}`}>
                                   {val}/10
@@ -269,20 +269,20 @@ export function ResultsPage() {
 
                       {/* Your Prompt */}
                       <div>
-                        <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                        <h4 className="mb-1.5 text-sm font-semibold uppercase tracking-wider text-text-muted">
                           Your Prompt
                         </h4>
-                        <div className="whitespace-pre-wrap rounded-lg bg-bg-card-alt p-3 font-mono text-xs leading-relaxed text-text-secondary">
+                        <div className="whitespace-pre-wrap rounded-lg bg-bg-card-alt p-3 font-mono text-sm leading-relaxed text-text-secondary">
                           {result.userPrompt}
                         </div>
                       </div>
 
                       {/* Enhanced Prompt */}
                       <div>
-                        <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-score-green">
+                        <h4 className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-score-green">
                           <span>✨</span> Enhanced Prompt
                         </h4>
-                        <div className="whitespace-pre-wrap rounded-lg border border-score-green/20 bg-score-green/5 p-3 text-sm leading-relaxed text-text-primary">
+                        <div className="whitespace-pre-wrap rounded-lg border border-score-green/20 bg-score-green/5 p-3 text-base leading-relaxed text-text-primary">
                           {result.scoring.enhanced_prompt}
                         </div>
                       </div>
@@ -290,12 +290,12 @@ export function ResultsPage() {
                       {/* Improvements */}
                       {result.scoring.improvements.length > 0 && (
                         <div>
-                          <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                          <h4 className="mb-1.5 text-sm font-semibold uppercase tracking-wider text-text-muted">
                             What was improved
                           </h4>
                           <ul className="space-y-1">
                             {result.scoring.improvements.map((imp, i) => (
-                              <li key={i} className="flex items-start gap-2 text-sm text-text-secondary">
+                              <li key={i} className="flex items-start gap-2 text-base text-text-secondary">
                                 <span className="mt-0.5 text-score-green">→</span>
                                 <span>{imp}</span>
                               </li>
@@ -305,7 +305,7 @@ export function ResultsPage() {
                       )}
 
                       {/* Feedback */}
-                      <div className="rounded-lg bg-accent/5 p-3 text-sm text-text-secondary">
+                      <div className="rounded-lg bg-accent/5 p-3 text-base text-text-secondary">
                         💡 {result.scoring.feedback}
                       </div>
                     </div>

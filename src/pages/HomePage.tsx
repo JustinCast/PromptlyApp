@@ -140,7 +140,7 @@ export function HomePage() {
           <h1 className="font-display text-2xl font-bold sm:text-3xl">
             {getGreeting()}
           </h1>
-          <p className="mt-1 text-sm text-text-secondary sm:text-base">
+          <p className="mt-1 text-base text-text-secondary sm:text-lg">
             Ready to sharpen your prompt skills?
           </p>
         </div>
@@ -148,9 +148,9 @@ export function HomePage() {
           <div className="flex shrink-0 flex-col items-center rounded-xl border border-border bg-bg-card px-3 py-2 sm:px-4 sm:py-3">
             <StreakIcon size={20} />
             <span className="mt-1 font-mono text-base font-bold text-score-orange sm:text-lg">{currentStreak}</span>
-            <span className="text-[10px] text-text-muted sm:text-xs">day streak</span>
+            <span className="text-xs text-text-muted sm:text-sm">day streak</span>
             {shields > 0 && (
-              <span className="mt-1 text-[10px] text-text-muted sm:text-xs">{shields} shield{shields > 1 ? 's' : ''}</span>
+              <span className="mt-1 text-xs text-text-muted sm:text-sm">{shields} shield{shields > 1 ? 's' : ''}</span>
             )}
           </div>
         )}
@@ -161,7 +161,7 @@ export function HomePage() {
         variants={item}
         className="rounded-xl border border-border bg-bg-card-alt px-5 py-4"
       >
-        <p className="text-sm leading-relaxed text-text-secondary">
+        <p className="text-base leading-relaxed text-text-secondary">
           <span className="mr-1.5 font-semibold text-accent">Did you know?</span>
           {funFact}
         </p>
@@ -187,13 +187,13 @@ export function HomePage() {
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex-1">
-            <div className="mb-1 text-xs font-medium uppercase tracking-wider text-accent">
+            <div className="mb-1 text-sm font-medium uppercase tracking-wider text-accent">
               Learning Paths
             </div>
-            <h2 className="font-display text-base font-semibold sm:text-lg">
+            <h2 className="font-display text-lg font-semibold sm:text-xl">
               Master prompt engineering, one lesson at a time
             </h2>
-            <p className="mt-1 text-xs text-text-secondary sm:text-sm">
+            <p className="mt-1 text-sm text-text-secondary sm:text-base">
               {completedLessons === 0
                 ? `${totalLessons} structured lessons across ${tracks.length} tracks. Start from the basics and work your way up.`
                 : `You've completed ${completedLessons} of ${totalLessons} lessons. Keep going!`}
@@ -205,10 +205,10 @@ export function HomePage() {
                   style={{ width: `${Math.max(learningPct, 2)}%` }}
                 />
               </div>
-              <span className="text-xs font-medium text-text-muted">{learningPct}% complete</span>
+              <span className="text-sm font-medium text-text-muted">{learningPct}% complete</span>
             </div>
             <div className="mt-4">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-colors group-hover:bg-accent-hover">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-base font-medium text-white transition-colors group-hover:bg-accent-hover">
                 {completedLessons === 0 ? 'Start learning' : 'Continue learning'}
                 <ArrowRightIcon />
               </span>
@@ -218,7 +218,7 @@ export function HomePage() {
           <div className="hidden shrink-0 sm:block">
             <div className="flex flex-col gap-1.5 opacity-60">
               {tracks.slice(0, 3).map((t, i) => (
-                <div key={t.id} className="flex items-center gap-2 rounded-lg bg-bg-card/60 px-3 py-1.5 text-xs text-text-muted">
+                <div key={t.id} className="flex items-center gap-2 rounded-lg bg-bg-card/60 px-3 py-1.5 text-sm text-text-muted">
                   <span className="font-mono text-accent" style={{ opacity: 1 - i * 0.2 }}>{String(i + 1).padStart(2, '0')}</span>
                   <span className="truncate">{t.title}</span>
                 </div>
@@ -234,16 +234,16 @@ export function HomePage() {
           variants={item}
           className="relative overflow-hidden rounded-2xl border border-border bg-bg-card p-5"
         >
-          <div className="absolute right-0 top-0 rounded-bl-xl bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
+          <div className="absolute right-0 top-0 rounded-bl-xl bg-accent/10 px-3 py-1 text-sm font-medium text-accent">
             Daily Challenge
           </div>
           <h2 className="font-display text-lg font-semibold">Today's Challenge</h2>
-          <p className="mt-1 text-sm text-text-secondary">
+          <p className="mt-1 text-base text-text-secondary">
             5 exercises at {DIFFICULTY_LABELS[dailyChallenge.difficulty]} difficulty. Same set for everyone today.
           </p>
           <div className="mt-4">
             {dailyCompleted ? (
-              <div className="flex items-center gap-2 text-sm text-score-green">
+              <div className="flex items-center gap-2 text-base text-score-green">
                 <CheckIcon /> Completed today
               </div>
             ) : (
@@ -258,13 +258,13 @@ export function HomePage() {
       {/* Practice Mode */}
       <motion.div variants={item} className="rounded-2xl border border-border bg-bg-card p-5">
         <h2 className="font-display text-lg font-semibold">Practice Mode</h2>
-        <p className="mt-1 text-sm text-text-secondary">
+        <p className="mt-1 text-base text-text-secondary">
           Pick your difficulty and framework, then tackle 5 exercises.
         </p>
 
         {/* Difficulty Selection */}
         <div className="mt-4">
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-text-muted">
+          <label className="mb-2 block text-sm font-medium uppercase tracking-wider text-text-muted">
             Difficulty
           </label>
           <div className="relative inline-flex flex-wrap rounded-full border border-border bg-bg-card-alt p-0.5">
@@ -279,7 +279,7 @@ export function HomePage() {
                 <button
                   key={d}
                   onClick={() => setSelectedDifficulty(d)}
-                  className={`relative z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all sm:px-4 ${
+                  className={`relative z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-all sm:px-4 ${
                     isSelected ? 'shadow-sm' : 'text-text-secondary hover:text-text-primary'
                   }`}
                   style={
@@ -301,7 +301,7 @@ export function HomePage() {
 
         {/* Framework Selection */}
         <div className="mt-4">
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-text-muted">
+          <label className="mb-2 block text-sm font-medium uppercase tracking-wider text-text-muted">
             Framework
           </label>
           <div className="flex flex-wrap gap-2">
@@ -309,7 +309,7 @@ export function HomePage() {
               <button
                 key={f.id}
                 onClick={() => setSelectedFramework(f.id)}
-                className={`rounded-xl border px-4 py-2 text-sm transition-all ${
+                className={`rounded-xl border px-4 py-2 text-base transition-all ${
                   selectedFramework === f.id
                     ? 'border-accent bg-accent/10 text-text-primary'
                     : 'border-border bg-bg-card-alt text-text-secondary hover:border-border-hover'
@@ -336,8 +336,8 @@ export function HomePage() {
         >
           <div className="shrink-0"><TrophyIcon /></div>
           <div className="min-w-0">
-            <div className="text-sm font-medium">Achievements</div>
-            <div className="text-xs text-text-muted">
+            <div className="text-base font-medium">Achievements</div>
+            <div className="text-sm text-text-muted">
               {state.achievements.length} unlocked
             </div>
           </div>
@@ -348,8 +348,8 @@ export function HomePage() {
         >
           <div className="shrink-0"><EyeIcon /></div>
           <div className="min-w-0">
-            <div className="text-sm font-medium">Score a Prompt</div>
-            <div className="text-xs text-text-muted">
+            <div className="text-base font-medium">Score a Prompt</div>
+            <div className="text-sm text-text-muted">
               Get instant feedback
             </div>
           </div>
@@ -371,9 +371,9 @@ function StatCard({
 }) {
   return (
     <div className="rounded-xl border border-border bg-bg-card p-3">
-      <div className="text-xs text-text-muted">{label}</div>
+      <div className="text-sm text-text-muted">{label}</div>
       <div className="mt-1 font-mono text-lg font-semibold text-text-primary">{value}</div>
-      {sub && <div className="mt-1">{typeof sub === 'string' ? <span className="text-xs text-text-muted">{sub}</span> : sub}</div>}
+      {sub && <div className="mt-1">{typeof sub === 'string' ? <span className="text-sm text-text-muted">{sub}</span> : sub}</div>}
     </div>
   );
 }

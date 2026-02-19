@@ -30,7 +30,7 @@ export function TrackPage() {
         <p className="text-text-muted">Track not found.</p>
         <button
           onClick={() => navigate('/learn')}
-          className="text-sm text-accent hover:underline"
+          className="text-base text-accent hover:underline"
         >
           Back to Learning Paths
         </button>
@@ -45,7 +45,7 @@ export function TrackPage() {
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Breadcrumb */}
-      <motion.div variants={item} className="flex items-center gap-2 text-sm text-text-muted">
+      <motion.div variants={item} className="flex items-center gap-2 text-base text-text-muted">
         <Link to="/learn" className="hover:text-text-secondary">
           Learning Paths
         </Link>
@@ -61,7 +61,7 @@ export function TrackPage() {
             <h1 className="font-display text-2xl font-bold">{track.title}</h1>
             <p className="mt-1 text-text-secondary">{track.description}</p>
             <div className="mt-4 max-w-xs">
-              <div className="flex items-center justify-between text-xs text-text-muted">
+                <div className="flex items-center justify-between text-sm text-text-muted">
                 <span>
                   {completed} / {total} lessons
                 </span>
@@ -127,20 +127,20 @@ export function TrackPage() {
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-text-muted">
+                      <span className="font-mono text-sm text-text-muted">
                         #{lesson.techniqueNumber}
                       </span>
                       <h3 className="truncate font-medium text-text-primary">
                         {lesson.title}
                       </h3>
                     </div>
-                    <p className="mt-0.5 truncate text-sm text-text-secondary">
+                    <p className="mt-0.5 truncate text-base text-text-secondary">
                       {lesson.summary}
                     </p>
                   </div>
 
                   {/* XP badge */}
-                  <div className="shrink-0 rounded-lg bg-bg-card-alt px-2 py-1 text-xs font-mono text-text-muted">
+                  <div className="shrink-0 rounded-lg bg-bg-card-alt px-2 py-1 text-sm font-mono text-text-muted">
                     +{lesson.xpReward} XP
                   </div>
 
@@ -171,7 +171,7 @@ export function TrackPage() {
       <motion.div variants={item}>
         <button
           onClick={() => navigate('/learn')}
-          className="text-sm text-text-muted hover:text-text-secondary"
+          className="text-base text-text-muted hover:text-text-secondary"
         >
           &larr; Back to Learning Paths
         </button>

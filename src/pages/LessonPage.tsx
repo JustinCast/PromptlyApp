@@ -52,7 +52,7 @@ export function LessonPage() {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4">
         <p className="text-text-muted">Lesson not found.</p>
-        <button onClick={() => navigate('/learn')} className="text-sm text-accent hover:underline">
+        <button onClick={() => navigate('/learn')} className="text-base text-accent hover:underline">
           Back to Learning Paths
         </button>
       </div>
@@ -117,7 +117,7 @@ export function LessonPage() {
   return (
     <div className="mx-auto max-w-2xl">
       {/* Breadcrumb */}
-      <div className="mb-4 flex items-center gap-2 text-sm text-text-muted">
+      <div className="mb-4 flex items-center gap-2 text-base text-text-muted">
         <Link to="/learn" className="hover:text-text-secondary">
           Learn
         </Link>
@@ -143,7 +143,7 @@ export function LessonPage() {
                     : 'bg-bg-card-alt'
                 }`}
               />
-              <span className="mt-1 block text-center text-[10px] text-text-muted">{s.label}</span>
+              <span className="mt-1 block text-center text-xs text-text-muted">{s.label}</span>
             </div>
           ))}
         </div>
@@ -221,7 +221,7 @@ function TheoryView({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) 
     >
       {/* Title */}
       <div>
-        <span className="mb-1 block font-mono text-xs text-text-muted">
+        <span className="mb-1 block font-mono text-sm text-text-muted">
           Technique #{lesson.techniqueNumber}
         </span>
         <h1 className="font-display text-2xl font-bold">{lesson.title}</h1>
@@ -230,36 +230,36 @@ function TheoryView({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) 
 
       {/* Definition */}
       <div className="rounded-xl border border-border bg-bg-card p-5">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent">
           What is it?
         </h2>
-        <p className="text-sm leading-relaxed text-text-primary">
+        <p className="text-base leading-relaxed text-text-primary">
           {lesson.theory.definition}
         </p>
       </div>
 
       {/* When to use */}
       <div className="rounded-xl border border-border bg-bg-card p-5">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-score-orange">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-score-orange">
           When to use
         </h2>
-        <p className="text-sm leading-relaxed text-text-primary">
+        <p className="text-base leading-relaxed text-text-primary">
           {lesson.theory.whenToUse}
         </p>
       </div>
 
       {/* Key insight */}
       <div className="rounded-xl border border-accent/30 bg-accent/5 p-5">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent">
           Key Insight
         </h2>
-        <p className="text-sm leading-relaxed text-text-primary">
+        <p className="text-base leading-relaxed text-text-primary">
           {lesson.theory.keyInsight}
         </p>
       </div>
 
       {/* Reference */}
-      <div className="flex items-center gap-2 text-xs text-text-muted">
+      <div className="flex items-center gap-2 text-sm text-text-muted">
         <span>📄</span>
         <a
           href={lesson.keyReference.url}
@@ -297,27 +297,27 @@ function ExampleView({
     >
       <div>
         <h2 className="font-display text-xl font-bold">Example Prompt</h2>
-        <p className="mt-1 text-sm text-text-secondary">
+        <p className="mt-1 text-base text-text-secondary">
           See how {lesson.title} works in practice.
         </p>
       </div>
 
       {/* Example prompt */}
       <div className="rounded-xl border border-border bg-bg-card p-5">
-        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
+        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-text-muted">
           The Prompt
         </h3>
-        <pre className="whitespace-pre-wrap font-mono text-sm leading-relaxed text-text-primary">
+        <pre className="whitespace-pre-wrap font-mono text-base leading-relaxed text-text-primary">
           {lesson.examplePrompt}
         </pre>
       </div>
 
       {/* Explanation */}
       <div className="rounded-xl border border-border bg-bg-card-alt p-5">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-score-green">
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wider text-score-green">
           Why it works
         </h3>
-        <p className="text-sm leading-relaxed text-text-secondary">
+        <p className="text-base leading-relaxed text-text-secondary">
           {lesson.exampleExplanation}
         </p>
       </div>
@@ -325,7 +325,7 @@ function ExampleView({
       <div className="flex gap-3">
         <button
           onClick={onBack}
-          className="flex-1 rounded-xl border border-border bg-bg-card-alt py-3 text-sm font-medium text-text-secondary transition-colors hover:border-border-hover hover:text-text-primary"
+          className="flex-1 rounded-xl border border-border bg-bg-card-alt py-3 text-base font-medium text-text-secondary transition-colors hover:border-border-hover hover:text-text-primary"
         >
           &larr; Back to Theory
         </button>
@@ -358,7 +358,7 @@ function PracticeView({
     >
       <div>
         <h2 className="font-display text-xl font-bold">Practice</h2>
-        <p className="mt-1 text-sm text-text-secondary">
+        <p className="mt-1 text-base text-text-secondary">
           Apply what you learned about {lesson.title}. Write a prompt using this technique.
         </p>
       </div>
@@ -373,7 +373,7 @@ function PracticeView({
       {!isScoring && (
         <button
           onClick={onSkip}
-          className="mt-2 block w-full text-center text-xs text-text-muted hover:text-text-secondary"
+          className="mt-2 block w-full text-center text-sm text-text-muted hover:text-text-secondary"
         >
           Skip practice &amp; complete lesson (earn {lesson.xpReward} XP only)
         </button>
@@ -434,7 +434,7 @@ function CompleteView({
           </Button>
         ) : (
           <div className="rounded-xl border border-score-green/30 bg-score-green/5 p-4">
-            <p className="text-sm font-medium text-score-green">
+            <p className="text-base font-medium text-score-green">
               You've completed the {track.title} track!
             </p>
           </div>
@@ -442,14 +442,14 @@ function CompleteView({
 
         <button
           onClick={() => navigate(`/learn/${track.id}`)}
-          className="block w-full rounded-xl border border-border bg-bg-card-alt py-3 text-sm font-medium text-text-secondary transition-colors hover:border-border-hover hover:text-text-primary"
+          className="block w-full rounded-xl border border-border bg-bg-card-alt py-3 text-base font-medium text-text-secondary transition-colors hover:border-border-hover hover:text-text-primary"
         >
           Back to {track.title}
         </button>
 
         <button
           onClick={() => navigate('/learn')}
-          className="block w-full text-sm text-text-muted hover:text-text-secondary"
+          className="block w-full text-base text-text-muted hover:text-text-secondary"
         >
           All Learning Paths
         </button>

@@ -50,7 +50,7 @@ export function Header() {
           <span className="font-display text-xl font-bold text-text-primary">
             Promptly
           </span>
-          <span className="rounded bg-accent/20 px-1.5 py-0.5 font-mono text-xs text-accent">
+          <span className="rounded bg-accent/20 px-1.5 py-0.5 font-mono text-sm text-accent">
             trainer
           </span>
         </Link>
@@ -90,7 +90,7 @@ export function Header() {
           {/* Rank badge — desktop */}
           <div className="hidden items-center gap-2 md:flex">
             <div className="flex flex-col items-end">
-              <span className="text-xs font-medium text-text-secondary">
+              <span className="text-sm font-medium text-text-secondary">
                 {rank.title}
               </span>
               <div className="mt-0.5 h-1 w-16 overflow-hidden rounded-full bg-bg-card-alt">
@@ -102,7 +102,7 @@ export function Header() {
                 />
               </div>
             </div>
-            <span className="font-mono text-xs text-text-muted">
+            <span className="font-mono text-sm text-text-muted">
               {state.profile.totalXP} XP
             </span>
           </div>
@@ -195,7 +195,7 @@ export function Header() {
 
                   {/* Rank info in mobile menu */}
                   <div className="border-t border-border px-4 py-3">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-sm">
                       <span className="text-text-secondary">{rank.title}</span>
                       <span className="font-mono text-text-muted">{state.profile.totalXP} XP</span>
                     </div>
